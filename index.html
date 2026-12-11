@@ -114,7 +114,7 @@ input:focus,select:focus{border-color:#facc15}
 <div id="market" class="page"><div class="card"><h2>📈 Exchange Market - Albion Style</h2><p class="small">Buy Order vs Sell Order. Price moves with real supply & demand. 5% fee on matched trades.</p>
 <select id="mRes" onchange="renderMarket()"><option>Wood</option><option>Clay</option><option>Iron</option><option>Crop</option></select>
 <div class="priceBox"><div><div class="small">🔴 Lowest Sell</div><b id="lowSell" style="color:#f87171">-</b></div><div><div class="small">💛 Last Price</div><b id="lastPrice" style="color:#facc15">-</b></div><div><div class="small">🟢 Highest Buy</div><b id="highBuy" style="color:#22c55e">-</b></div></div>
-<div class="orderBook"><b>🔴 Sell Orders - Cheapest First</b><div id="sellList" style="margin-top:8px"></div><div style="text-align:center;padding:8px 0;border-top:1px dashed #334155;border-bottom:1px dashed #334155;margin:10px 0"><b>Last Price: <span id="lastPrice2">-</span></b><div class="small">Spread: <span id="spread">-</span></div></div><b>🟢 Buy Orders - Highest First</b><div id="buyList" style="margin-top:8px"></div></div>
+<div class="orderBook"><b>🔴 Sell Orders - Cheapest First (Top 5)</b><div id="sellList" style="margin-top:8px"></div><div style="text-align:center;padding:8px 0;border-top:1px dashed #334155;border-bottom:1px dashed #334155;margin:10px 0"><b>Last Price: <span id="lastPrice2">-</span></b><div class="small">Spread: <span id="spread">-</span></div></div><b>🟢 Buy Orders - Highest First (Top 5)</b><div id="buyList" style="margin-top:8px"></div></div>
 <div class="small"><b>⚡ Instant Trade - Buy Now / Sell Now:</b></div>
 <div class="coordRow"><input id="mAmt" type="number" value="100" placeholder="Amount"><input id="mPrice" type="number" step="0.01" value="1.10" placeholder="Price per unit (for orders)"></div>
 <div class="deleteRow"><button class="btn btn2" onclick="buyNow()">⚡ Buy Now @ Lowest Sell</button><button class="btn" style="background:#ef4444;box-shadow:0 3px 0 #991b1b;color:#fff" onclick="sellNow()">⚡ Sell Now @ Highest Buy</button></div>
@@ -156,14 +156,16 @@ let viewX=45, viewY=45;
 let worldData={};
 for(let i=0;i<1000;i++){let x=Math.floor(Math.random()*100),y=Math.floor(Math.random()*100);if(x==50&&y==50)continue;worldData[x+','+y]={type:'player',name:'Player'+(1000+i)}}
 for(let i=0;i<800;i++){let x=Math.floor(Math.random()*100),y=Math.floor(Math.random()*100);if(worldData[x+','+y])continue;worldData[x+','+y]={type:'npc'}}
-let botNames=['Aria','Kael','Ryn','Zed','Mira','Drax','Luna','Orin','Vex','Nia','Taro','Sena'];
+let botNames=['Aria','Kael','Ryn','Zed','Mira','Drax','Luna','Orin','Vex','Nia','Taro','Sena','Kira','Juno','Pike','Wren'];
 let market={Wood:{last:1.12,buys:[],sells:[]},Clay:{last:1.05,buys:[],sells:[]},Iron:{last:1.85,buys:[],sells:[]},Crop:{last:0.95,buys:[],sells:[]}};
 let orderId=1;
-function seedMarket(){for(let res in market){market[res].buys=[{id:orderId++,who:botNames[Math.floor(Math.random()*botNames.length)],amt:80,price:+(market[res].last-0.04).toFixed(2),mine:false},{id:orderId++,who:botNames[Math.floor(Math.random()*botNames.length)],amt:120,price:+(market[res].last-0.08).toFixed(2),mine:false}];market[res].sells=[{id:orderId++,who:botNames[Math.floor(Math.random()*botNames.length)],amt:100,price:+(market[res].last+0.03).toFixed(2),mine:false},{id:orderId++,who:botNames[Math.floor(Math.random()*botNames.length)],amt:60,price:+(market[res].last+0.07).toFixed(2),mine:false}]}}
+function seedMarket(){for(let res in market){let base=market[res].last;let amts=[40,60,80,100,150];
+market[res].buys=[0,1,2,3,4].map(i=>({id:orderId++,who:botNames[Math.floor(Math.random()*botNames.length)],amt:amts[i],price:+(base-0.02-(i*0.03)).toFixed(2),mine:false}));
+market[res].sells=[0,1,2,3,4].map(i=>({id:orderId++,who:botNames[Math.floor(Math.random()*botNames.length)],amt:amts[4-i],price:+(base+0.02+(i*0.03)).toFixed(2),mine:false}));}}
 seedMarket();
 function botTick(){
   let ress=['Wood','Clay','Iron','Crop'];let res=ress[Math.floor(Math.random()*ress.length)];
-  let m=market[res];let total=m.buys.length+m.sells.length;if(total>=12)return;
+  let m=market[res];let total=m.buys.length+m.sells.length;if(total>=20)return;
   let side=Math.random()<0.5?'buy':'sell';
   let drift=(Math.random()-0.5)*0.06;
   let price=Math.max(0.5,+(m.last+drift+(side=='sell'?0.04:-0.04)).toFixed(2));
@@ -182,8 +184,8 @@ function renderMarket(){
   document.getElementById('lastPrice').innerText=m.last.toFixed(2)+' Gold';
   document.getElementById('lastPrice2').innerText=m.last.toFixed(2)+' Gold';
   document.getElementById('spread').innerText=(low&&high)?(low-high).toFixed(2)+' Gold':'-';
-  document.getElementById('sellList').innerHTML=m.sells.length?m.sells.map(o=>`<div class="orderRow sell ${o.mine?'mine':''}" onclick="usePrice(${o.price})"><span>🔴 ${o.amt} @ ${o.price.toFixed(2)}</span><span>${o.mine?'YOU':o.who}</span></div>`).join(''):'<div class="small">No sell orders yet. Be the first seller.</div>';
-  document.getElementById('buyList').innerHTML=m.buys.length?m.buys.map(o=>`<div class="orderRow buy ${o.mine?'mine':''}" onclick="usePrice(${o.price})"><span>🟢 ${o.amt} @ ${o.price.toFixed(2)}</span><span>${o.mine?'YOU':o.who}</span></div>`).join(''):'<div class="small">No buy orders yet. Be the first buyer.</div>';
+  document.getElementById('sellList').innerHTML=m.sells.length?m.sells.slice(0,5).map(o=>`<div class="orderRow sell ${o.mine?'mine':''}" onclick="usePrice(${o.price})"><span>🔴 ${o.amt} @ ${o.price.toFixed(2)}</span><span>${o.mine?'YOU':o.who}</span></div>`).join(''):'<div class="small">No sell orders yet. Be the first seller.</div>';
+  document.getElementById('buyList').innerHTML=m.buys.length?m.buys.slice(0,5).map(o=>`<div class="orderRow buy ${o.mine?'mine':''}" onclick="usePrice(${o.price})"><span>🟢 ${o.amt} @ ${o.price.toFixed(2)}</span><span>${o.mine?'YOU':o.who}</span></div>`).join(''):'<div class="small">No buy orders yet. Be the first buyer.</div>';
   let my=[];for(let r in market){market[r].buys.filter(o=>o.mine).forEach(o=>my.push({r,side:'Buy',...o}));market[r].sells.filter(o=>o.mine).forEach(o=>my.push({r,side:'Sell',...o}))}
   document.getElementById('myOrders').innerHTML=my.length?my.map(o=>`<div class="orderRow ${o.side=='Buy'?'buy':'sell'} mine"><span>${o.side} ${o.amt} ${o.r} @ ${o.price.toFixed(2)}</span><button style="background:#ef4444;color:#fff;border:0;border-radius:6px;padding:4px 8px" onclick="cancelOrder('${o.r}','${o.side}',${o.id})">Cancel</button></div>`).join(''):'<div class="small">You have no open orders.</div>';
 }
