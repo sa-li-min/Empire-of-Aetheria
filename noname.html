@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMPIRE OF AETHERIA - Reports With Delete</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0f172a;color:#fff;padding-bottom:84px;overflow-x:hidden;line-height:1.45}
+header{background:rgba(30,41,59,.92);backdrop-filter:blur(10px);padding:13px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;border-bottom:1px solid #334155}
+header b{color:#facc15;letter-spacing:.4px;font-size:15px}
+.page{display:none;padding:14px;max-width:900px;margin:auto;width:100%}
+.page.active{display:block}
+.card{background:#1e293b;padding:16px;border-radius:16px;margin-bottom:12px;width:100%;overflow:hidden;border:1px solid #334155;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.card h1{margin:0 0 6px;font-size:24px;line-height:1.2}
+.card h2,.card h3{margin:0 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+input,select{width:100%;padding:11px 12px;margin:6px 0;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;outline:none;font-size:15px}
+input:focus,select:focus{border-color:#facc15}
+.btn{background:#facc15;color:#000;border:0;padding:12px 14px;border-radius:11px;font-weight:800;cursor:pointer;width:100%;font-size:14px;box-shadow:0 3px 0 #a16207;transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn2{background:#22c55e;color:#000;box-shadow:0 3px 0 #15803d}
+.btnDanger{background:#ef4444;color:#fff;box-shadow:0 3px 0 #991b1b}
+.small{font-size:13px;color:#cbd5e1;line-height:1.5}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;background:#facc15;color:#000;padding:2px 6px;border-radius:20px;font-size:11px;font-weight:800}
+.miniTimer{display:inline-block;background:#020617;color:#facc15;border:1px solid #334155;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:700;margin-left:6px}
+.headerTimer{font-size:12px;color:#facc15;font-weight:700}
+.bottomNav{position:fixed;bottom:0;left:0;right:0;background:#020617;border-top:1px solid #334155;display:flex;justify-content:space-around;padding:8px 2px calc(10px + env(safe-area-inset-bottom));z-index:20;overflow-x:auto;scrollbar-width:none}
+.bottomNav::-webkit-scrollbar{display:none}
+.bottomNav button{background:transparent;border:0;color:#94a3b8;font-size:20px;padding:6px 1px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:44px;position:relative;flex-shrink:0}
+.bottomNav button span.lbl{font-size:8px;color:#94a3b8;letter-spacing:.3px}
+.bottomNav button.active{color:#facc15}
+.bottomNav button.active span.lbl{color:#facc15}
+.bottomNav button .badge,.bottomNav button .notif{position:absolute;top:0;right:50%;transform:translateX(14px);display:none}
+.bottomNav button .badge.show,.bottomNav button .notif.show{display:inline-flex}
+.notif{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;background:#ef4444;color:#fff;padding:2px 6px;border-radius:20px;font-size:11px;font-weight:800}
+.mapWrap{background:#020617;border:1px solid #334155;border-radius:12px;padding:8px;margin:10px 0;overflow:hidden}
+.map{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.tile{background:#1e293b;border:1px solid #334155;border-radius:6px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer}
+.tile.player{background:#1e3a8a;border-color:#60a5fa}
+.tile.npc{background:#7f1d1d;border-color:#f87171}
+.tile.me{background:#14532d;border-color:#22c55e}
+.tile.selected{outline:2px solid #facc15;outline-offset:1px}
+.mapControls{display:flex;gap:6px;margin:8px 0}
+.mapControls button{flex:1;background:#334155;color:#fff;border:0;padding:10px;border-radius:10px;font-size:16px;font-weight:700}
+.minimap{position:relative;width:100%;height:110px;background:#020617;border:1px solid #334155;border-radius:12px;overflow:hidden;margin:8px 0}
+.viewportBox{position:absolute;border:1px solid #facc15;pointer-events:none}
+.minimapMe{position:absolute;width:6px;height:6px;background:#22c55e;border-radius:50%;transform:translate(-50%,-50%)}
+.minimapDot{position:absolute;width:3px;height:3px;background:#60a5fa;border-radius:50%;pointer-events:none}
+.coordRow{display:flex;gap:6px}
+.coordRow input{flex:1}
+.infoBox{background:#020617;border:1px solid #334155;border-radius:12px;padding:12px;margin-top:8px;display:none}
+.infoBox.show{display:block}
+.statusLine{font-size:12px;color:#22c55e;margin-top:6px;min-height:16px}
+.reportCard{background:#020617;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer;position:relative}
+.reportCard.unread{border-color:#facc15;box-shadow:0 0 0 1px #facc15 inset}
+.reportDetail{background:#1e293b;border-radius:12px;padding:14px;margin-top:10px;border:1px solid #334155}
+.filterRow{display:flex;gap:6px;margin:10px 0}
+.filterRow button{flex:1;background:#334155;color:#fff;border:0;padding:9px;border-radius:10px;font-size:12px;font-weight:700}
+.filterRow button.active{background:#facc15;color:#000}
+.deleteRow{display:flex;gap:6px;margin-top:8px}
+.deleteRow button{flex:1;padding:10px;border-radius:10px;border:0;font-size:12px;font-weight:800}
+.deleteSmall{background:transparent;border:0;color:#94a3b8;font-size:16px;position:absolute;top:8px;right:10px;padding:6px}
+.attackItem{display:flex;justify-content:space-between;gap:8px;background:#020617;border:1px solid #334155;border-radius:10px;padding:9px 10px;margin-top:6px;font-size:13px}
+.troopCard{display:flex;gap:12px;border:1px solid #475569;padding:12px;border-radius:12px;margin-bottom:10px;background:#020617;align-items:flex-start}
+.troopIcon{font-size:32px;line-height:1;background:#1e293b;border:1px solid #334155;border-radius:10px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.troopInfo{flex:1;min-width:0}
+.buildRow{display:flex;gap:10px;align-items:center;background:#020617;border:1px solid #334155;border-radius:12px;padding:12px;margin-top:10px}
+.buildIcon{font-size:28px}
+</style>
+</head>
+<body>
+<header><b>⚔️ EMPIRE OF AETHERIA</b><span><span id="topRes"></span> <span id="headerTimer" class="headerTimer"></span></span></header>
+
+<div id="home" class="page active">
+<div class="card"><h1>🏰 Build Your Empire</h1><p>Build, train, trade, conquer. Real-time multiplayer strategy.</p><p id="weatherBox"></p><button class="btn" onclick="show('auth')">▶️ Play Now - Register Free</button><div class="small" style="margin-top:10px"><b>📖 Tutorial:</b> 1. Register 2. Collect resources 3. Train troops 4. Attack NPC Camp 5. Trade in Market</div></div>
+<div class="card"><h3>🎯 Daily Quest</h3><p id="quest"></p><button class="btn btn2" onclick="completeQuest()">🎁 Claim +100 Gold, +50 XP</button><div id="questStatus" class="statusLine"></div></div>
+<div class="card"><h3>📋 Latest Reports</h3><div id="homeReports" class="small">No reports yet. Attack or trade in Market to get a report.</div><button class="btn" style="margin-top:8px" onclick="show('reports')">📋 Open All Reports</button></div>
+</div>
+
+<div id="auth" class="page"><div class="card"><h2>🔑 Register / Login</h2><input id="uname" placeholder="Username"><input id="upass" type="password" placeholder="Password"><button class="btn" onclick="register()">⚔️ Create Account & Play</button><p class="small">Demo only. Saved in your browser.</p><div id="authStatus" class="statusLine"></div></div></div>
+
+<div id="map" class="page"><div class="card"><h2>🗺️ World Map - 100 x 100</h2><p class="small">World: <b>10,000 tiles</b> | Players: <b>1,000</b> | You: <b id="myCoord">50, 50</b> | Viewing: <b id="viewCoord">45,45 to 54,54</b></p>
+<div class="coordRow"><input id="jumpX" type="number" placeholder="X 0-99" value="50"><input id="jumpY" type="number" placeholder="Y 0-99" value="50"><button class="btn" style="flex:1" onclick="jumpTo()">📍 Jump</button></div>
+<div class="mapWrap"><div class="map" id="mapGrid"></div></div>
+<div class="mapControls"><button onclick="pan(-1,0)">⬅️</button><button onclick="pan(1,0)">➡️</button><button onclick="pan(0,-1)">⬆️</button><button onclick="pan(0,1)">⬇️</button><button onclick="centerMe()">⌖ Me</button></div>
+<div class="small">🗺️ Minimap - tap to jump:</div>
+<div class="minimap" id="minimap" onclick="minimapJump(event)"></div>
+<div id="mapInfo" class="infoBox"><b id="infoTitle">Select a tile</b><p id="infoText" class="small" style="margin:6px 0"></p><button class="btn" id="infoBtn" onclick="attackSelected()">⚔️ Attack This Tile</button></div>
+<div id="attackList"></div></div></div>
+
+<div id="reports" class="page"><div class="card"><h2>📋 Reports</h2><p class="small">Battle + Market only. Train / Craft no report. Tap report to read, tap 🗑️ to delete.</p>
+<div class="filterRow"><button id="fAll" class="active" onclick="setFilter('all')">All</button><button id="fBattle" onclick="setFilter('battle')">⚔️ Battle</button><button id="fMarket" onclick="setFilter('market')">🛒 Market</button></div>
+<button class="btn btn2" onclick="markAllRead()">✅ Mark All As Read</button>
+<div class="deleteRow"><button style="background:#334155;color:#fff" onclick="deleteRead()">🗑️ Delete Read</button><button id="clearBtn" style="background:#ef4444;color:#fff" onclick="clearAllReports()">🗑️ Clear All</button></div>
+<div id="reportsStatus" class="statusLine"></div>
+<div id="reportsList" style="margin-top:12px"></div><div id="reportDetail"></div></div></div>
+
+<div id="village" class="page"><div class="card"><h2>🏰 My Village - <span id="villageName">Aetheria Prime</span> (<span id="villageCoord">50, 50</span>)</h2><div class="grid"><div>🪵 Wood: <b id="rWood">500</b></div><div>🧱 Clay: <b id="rClay">500</b></div><div>⛏️ Iron: <b id="rIron">300</b></div><div>🌾 Crop: <b id="rCrop">400</b></div><div>🪙 Gold: <b id="rGold">1000</b></div><div>💎 Gems: <b id="rGems">10</b></div></div><br><button class="btn" onclick="collect()">🌾 Collect Resources (+Weather Bonus)</button><br><br><div class="buildRow"><span class="buildIcon">🏛️</span><div style="flex:1"><b>Town Hall</b><div class="small">Upgrade your village center</div></div></div><button class="btn btn2" style="margin-top:10px" onclick="startTask('Upgrade Town Hall',20,'building')">🏛️ Upgrade Town Hall - 20s - 200 Wood, 100 Gold <span id="t-building"></span></button><div id="villageStatus" class="statusLine"></div></div>
+<div class="card"><h3>🏘️ Buildings</h3><div class="small">🏛️ Town Hall - Level 1<br>⚔️ Barracks - Train troops<br>🔨 Blacksmith - Craft equipment<br>🛒 Market - Trade resources<br>🌾 Farm - Produce Crop</div></div>
+</div>
+
+<div id="barracks" class="page"><div class="card"><h2>⚔️ Barracks - Train Troops</h2><p class="small">🛡️ Infantry - Frontline tank &nbsp; 🏹 Archer - Long range &nbsp; 🐎 Cavalry - Fast charge &nbsp; 💣 Siege - Break walls</p><div id="troops"></div><div id="barracksStatus" class="statusLine"></div></div></div>
+
+<div id="market" class="page"><div class="card"><h2>🛒 Market - 5% Fee</h2><p>Price moves with supply & demand (simulated).</p><select id="mRes"><option>Wood</option><option>Clay</option><option>Iron</option><option>Crop</option></select><input id="mAmt" type="number" value="100" placeholder="Amount"><button class="btn" onclick="sellMarket()">💰 Sell Order</button><br><br><button class="btn btn2" onclick="buyMarket()">🛒 Buy Order</button><p id="marketLog" class="small"></p><div id="marketStatus" class="statusLine"></div></div></div>
+
+<div id="hero" class="page"><div class="card"><h2>🦸 Hero - <span id="heroName">Kael</span> <span class="badge" id="heroLvl">Lvl 1</span></h2><div style="font-size:48px">🦸‍♂️</div><p>⚔️ Attack: <b id="hAtk">12</b> | 🛡️ Defense: <b id="hDef">10</b> | 👑 Leadership: <b id="hLead">8</b></p><p>⭐ XP: <b id="hXp">0</b> / 100 | 🗡️ Equipment: <b id="hEq">Iron Sword (+3 Attack)</b></p><button class="btn" onclick="startTask('Hero Training',10,'hero')">🏋️ Train Hero - 10s - +20 XP <span id="t-hero"></span></button><div id="heroStatus" class="statusLine"></div></div></div>
+
+<div id="craft" class="page"><div class="card"><h2>🔨 Blacksmith - Level 2</h2><p>Recipes unlock by Blacksmith level. Uses Wood, Iron, Leather, Crystal.</p><button class="btn" onclick="startTask('Craft Iron Sword',15,'craft')">🗡️ Craft Iron Sword - 15s <span id="t-craft1"></span></button><br><br><button class="btn btn2" onclick="startTask('Craft Leather Armor',12,'craft')">🦺 Craft Leather Armor - 12s <span id="t-craft2"></span></button><p id="craftLog"></p></div></div>
+
+<div id="barter" class="page"><div class="card"><h2>🤝 Player-to-Player Barter</h2><p class="small">Both players must confirm. Trade log prevents scams.</p><input id="bOffer" placeholder="Your Offer: e.g. 100 Wood"><input id="bWant" placeholder="You Want: e.g. 80 Iron"><button class="btn" onclick="barter()">🤝 Create Barter Offer</button><p id="barterLog"></p></div></div>
+
+<div id="premium" class="page"><div class="card"><h2>👑 Premium - QoL Only, NOT Pay-to-Win</h2><p>✅ +25% Building Queue<br>✅ Auto-Farm<br>✅ Extra Market Slot<br>✅ No Ads<br>❌ No OP troops, no extra stats</p><button class="btn" onclick="buyPremium()">👑 Activate Premium (Demo)</button><p id="premStatus"></p></div></div>
+
+<nav class="bottomNav" id="bottomNav">
+<button onclick="show('home')" class="active">🏠<span class="lbl">Home</span></button>
+<button onclick="show('auth')">🔑<span class="lbl">Login</span></button>
+<button onclick="show('map')">🗺️<span class="lbl">Map</span></button>
+<button onclick="show('village')">🏘️<span class="lbl">Village</span></button>
+<button onclick="show('barracks')">⚔️<span class="lbl">Army</span></button>
+<button onclick="show('market')">🛒<span class="lbl">Market</span></button>
+<button onclick="show('hero')">🦸<span class="lbl">Hero</span></button>
+<button onclick="show('craft')">🔨<span class="lbl">Craft</span></button>
+<button onclick="show('barter')">🤝<span class="lbl">Barter</span></button>
+<button onclick="show('reports')">📋<span class="lbl">Reports</span><span id="reportBadge" class="notif">0</span></button>
+<button onclick="show('premium')">👑<span class="lbl">Premium</span></button>
+</nav>
+
+<script>
+let S={wood:500,clay:500,iron:300,crop:400,gold:1000,gems:10,xp:0,lvl:1,troops:{Infantry:5,Archer:3,Cavalry:1,Siege:0},weather:"Clear",premium:false,myX:50,myY:50};
+let weatherEnds=Date.now()+21600000;
+function weatherLeft(){
+  let s=Math.max(0,Math.floor((weatherEnds-Date.now())/1000));
+  let h=String(Math.floor(s/3600)).padStart(2,'0');
+  let m=String(Math.floor(s%3600/60)).padStart(2,'0');
+  let sec=String(s%60).padStart(2,'0');
+  return h+':'+m+':'+sec;
+}
+let units={Infantry:{atk:10,def:12,spd:6,carry:20,cost:50,time:9,icon:'🛡️',desc:'Frontline tank'},Archer:{atk:14,def:6,spd:8,carry:15,cost:70,time:8,icon:'🏹',desc:'Long range'},Cavalry:{atk:18,def:10,spd:14,carry:30,cost:120,time:12,icon:'🐎',desc:'Fast charge'},Siege:{atk:30,def:8,spd:3,carry:5,cost:250,time:20,icon:'💣',desc:'Break walls'}};
+let queues=[];let selected=null;let reports=[];let unread=0;let reportFilter='all';let clearArmed=false;
+let viewX=45, viewY=45;
+let worldData={};
+for(let i=0;i<1000;i++){let x=Math.floor(Math.random()*100),y=Math.floor(Math.random()*100);if(x==50&&y==50)continue;worldData[x+','+y]={type:'player',name:'Player'+(1000+i)}}
+for(let i=0;i<800;i++){let x=Math.floor(Math.random()*100),y=Math.floor(Math.random()*100);if(worldData[x+','+y])continue;worldData[x+','+y]={type:'npc'}}
+function terrainFor(x,y){let t=(x*7+y*13)%4;return ['🌲','','🪨',''][t]}
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.bottomNav button').forEach(b=>b.classList.remove('active'));let idx={home:0,auth:1,map:2,village:3,barracks:4,market:5,hero:6,craft:7,barter:8,reports:9,premium:10}[id];if(idx!==undefined)document.querySelectorAll('.bottomNav button')[idx].classList.add('active');if(id=='reports'){renderReports()}window.scrollTo(0,0)}
+function getTime(base){let t=base;if(S.premium)t=Math.ceil(t*0.75);if(S.weather=='Storm')t=Math.ceil(t*1.2);return t}
+function setStatus(id,msg){let el=document.getElementById(id);if(el)el.innerText=msg}
+function update(){document.getElementById('topRes').innerText=`🪙 ${S.gold} | 💎 ${S.gems} | ${S.weather}`;['Wood','Clay','Iron','Crop','Gold','Gems'].forEach(k=>{let el=document.getElementById('r'+k);if(el)el.innerText=S[k.toLowerCase()]});document.getElementById('hXp').innerText=S.xp;document.getElementById('heroLvl').innerText='Lvl '+S.lvl;document.getElementById('hAtk').innerText=12+S.lvl*2;document.getElementById('hDef').innerText=10+S.lvl*2;document.getElementById('hLead').innerText=8+S.lvl;renderTroops();renderWeather()}
+function renderWeather(){let wIcon=S.weather=='Rain'?'🌧️':S.weather=='Storm'?'⛈️':S.weather=='Snow'?'❄️':'☀️';let eff=S.weather=='Rain'?'+10% Farm Production':S.weather=='Storm'?'-20% Troop Speed':S.weather=='Snow'?'+20% Defense':'No effect';document.getElementById('weatherBox').innerHTML=`<b>${wIcon} Weather:</b> ${S.weather} - ${eff} <br><span class="small">Next change in <b style="color:#facc15">⏳ ${weatherLeft()}</b></span>`;document.getElementById('quest').innerText='Train 5 troops and collect resources.'}
+function renderTroops(){let h='';for(let k in units){let q=queues.find(x=>x.extra==k);let mini=q?`<span class="miniTimer">⏳ ${q.left}s</span>`:'';h+=`<div class="troopCard"><div class="troopIcon">${units[k].icon}</div><div class="troopInfo"><b>${k}</b> <span class="small">- ${units[k].desc}</span><div class="small">Owned: ${S.troops[k]} | ⚔️ ${units[k].atk} 🛡️ ${units[k].def} 💨 ${units[k].spd} 🎒 ${units[k].carry} | 🪙 ${units[k].cost} Gold</div><button class="btn" style="margin-top:8px" onclick="train('${k}')">➕ Train ${k} - ${getTime(units[k].time)}s ${mini}</button></div></div>`}document.getElementById('troops').innerHTML=h}
+function startTask(name,baseTime,type,extra){
+  let total=getTime(baseTime);
+  if(type=='building'){if(S.wood<200||S.gold<100){setStatus('villageStatus','Not enough resources');return}S.wood-=200;S.gold-=100;setStatus('villageStatus',name+' started - '+total+'s')}
+  if(type=='craft'){if(S.wood<50||S.iron<30){document.getElementById('craftLog').innerText='Need materials';return}S.wood-=50;S.iron-=30}
+  if(type=='hero'){setStatus('heroStatus',name+' started - '+total+'s')}
+  queues.push({name,total,left:total,type,extra});update();renderMini();
+}
+function train(u){
+  if(S.gold<units[u].cost){setStatus('barracksStatus','Not enough Gold');return}
+  S.gold-=units[u].cost;let total=getTime(units[u].time);
+  queues.push({name:'Train '+u,total,left:total,type:'train',extra:u});setStatus('barracksStatus','Training '+u+' - '+total+'s');update();renderMini();
+}
+function renderMini(){
+  let ht=document.getElementById('headerTimer');ht.innerText=queues.length?`⏳ ${queues.length} active`:'';
+  let b=queues.find(q=>q.type=='building');document.getElementById('t-building').innerHTML=b?`<span class="miniTimer">⏳ ${b.left}s</span>`:'';
+  let hr=queues.find(q=>q.type=='hero');document.getElementById('t-hero').innerHTML=hr?`<span class="miniTimer">⏳ ${hr.left}s</span>`:'';
+  let c1=queues.find(q=>q.name=='Craft Iron Sword');document.getElementById('t-craft1').innerHTML=c1?`<span class="miniTimer">⏳ ${c1.left}s</span>`:'';
+  let c2=queues.find(q=>q.name=='Craft Leather Armor');document.getElementById('t-craft2').innerHTML=c2?`<span class="miniTimer">⏳ ${c2.left}s</span>`:'';
+  let atks=queues.filter(q=>q.type=='attack');document.getElementById('attackList').innerHTML=atks.map(q=>`<div class="attackItem"><span>⚔️ ${q.name}</span><b style="color:#facc15">⏳ ${q.left}s</b></div>`).join('');renderTroops();
+}
+function pushReport(r){
+  reports.unshift(r);unread++;
+  let badge=document.getElementById('reportBadge');badge.innerText=unread;badge.classList.add('show');
+  let home=document.getElementById('homeReports');if(home)home.innerHTML=`<b>${r.title}</b><br>${r.summary} - Tap Reports to read full detail.`;
+}
+function addReport(q,lootGold,lootXp){
+  let now=new Date();let time=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  let target=q.target||'Unknown';
+  pushReport({type:'battle',title:'⚔️ Battle - '+target,summary:'Won | +'+lootGold+' Gold, +'+lootXp+' XP',detail:`<b>Target:</b> ${target}<br><b>Result:</b> Victory<br><b>Loot:</b> +${lootGold} Gold<br><b>Hero XP:</b> +${lootXp} XP<br><b>Troops lost:</b> 0 - 1 Infantry (minor)<br><b>Weather:</b> ${S.weather}<br><b>Time:</b> ${time}<br><br><span class="small">Your army returns home. Resources already increased.</span>`,read:false});
+}
+function addMarketReport(action,res,amt,goldChange,fee){
+  let now=new Date();let time=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  let isSell=action=='Sell';
+  pushReport({type:'market',title:'🛒 Market - '+action+' '+amt+' '+res,summary:(isSell?'+'+goldChange+' Gold (fee '+fee+')':'-'+goldChange+' Gold')+' | '+action+' '+amt+' '+res,detail:`<b>Type:</b> Market ${action}<br><b>Resource:</b> ${amt} ${res}<br><b>Gold:</b> ${isSell?'+': '-'}${goldChange} Gold<br>${isSell?'<b>Market Fee (5%):</b> '+fee+' Gold<br>':''}<b>Balance after:</b> ${S.gold} Gold<br><b>Time:</b> ${time}<br><br><span class="small">Trade saved in Market Report. No pop-up, check here anytime.</span>`,read:false});
+}
+function setFilter(f){reportFilter=f;document.getElementById('fAll').classList.toggle('active',f=='all');document.getElementById('fBattle').classList.toggle('active',f=='battle');document.getElementById('fMarket').classList.toggle('active',f=='market');renderReports()}
+function updateBadge(){let badge=document.getElementById('reportBadge');badge.innerText=unread;if(unread>0)badge.classList.add('show');else badge.classList.remove('show')}
+function renderReports(){
+  let list=document.getElementById('reportsList');
+  let filtered=reports.filter(r=>reportFilter=='all'||r.type==reportFilter);
+  if(!filtered.length){list.innerHTML='<p class="small">No reports in this filter yet.</p>';return}
+  list.innerHTML=filtered.map((r)=>{let idx=reports.indexOf(r);return `<div class="reportCard ${r.read?'':'unread'}"><div onclick="openReport(${idx})"><b>${r.read?'':'🔴 '} ${r.title}</b><div class="small">${r.summary}</div></div><button class="deleteSmall" onclick="deleteOne(${idx},event)">🗑️</button></div>`}).join('');
+}
+function openReport(i){reports[i].read=true;unread=Math.max(0,unread-1);updateBadge();document.getElementById('reportDetail').innerHTML=`<div class="reportDetail"><h3>${reports[i].title}</h3><p>${reports[i].detail}</p><div class="deleteRow"><button style="background:#334155;color:#fff" onclick="document.getElementById('reportDetail').innerHTML=''">Close</button><button class="btnDanger" onclick="deleteOne(${i},null,true)">🗑️ Delete This Report</button></div></div>`;renderReports()}
+function deleteOne(i,e,fromDetail){
+  if(e)e.stopPropagation();
+  let wasUnread=!reports[i].read;
+  reports.splice(i,1);
+  if(wasUnread)unread=Math.max(0,unread-1);
+  updateBadge();
+  if(fromDetail)document.getElementById('reportDetail').innerHTML='';
+  setStatus('reportsStatus','Report deleted.');
+  renderReports();
+}
+function deleteRead(){
+  let before=reports.length;
+  reports=reports.filter(r=>!r.read);
+  unread=0;updateBadge();document.getElementById('reportDetail').innerHTML='';
+  setStatus('reportsStatus',(before-reports.length)+' read reports deleted.');
+  renderReports();
+}
+function clearAllReports(){
+  if(!clearArmed){
+    clearArmed=true;
+    let btn=document.getElementById('clearBtn');btn.innerText='⚠️ Tap Again To Confirm Clear All';
+    setStatus('reportsStatus','Tap Clear All again to delete all reports.');
+    setTimeout(()=>{clearArmed=false;let b=document.getElementById('clearBtn');if(b)b.innerText='🗑️ Clear All'},3000);
+    return;
+  }
+  clearArmed=false;reports=[];unread=0;updateBadge();document.getElementById('reportDetail').innerHTML='';document.getElementById('clearBtn').innerText='🗑️ Clear All';
+  setStatus('reportsStatus','All reports cleared.');
+  renderReports();
+}
+function markAllRead(){reports.forEach(r=>r.read=true);unread=0;updateBadge();renderReports()}
+setInterval(()=>{let done=[];queues.forEach(q=>{q.left--;if(q.left<=0)done.push(q)});queues=queues.filter(q=>q.left>0);done.forEach(finishTask);if(done.length||queues.length)renderMini()},1000);
+function finishTask(q){
+  if(q.type=='train'){S.troops[q.extra]++;S.xp+=5;setStatus('barracksStatus','Done! '+q.name+' ready')}
+  if(q.type=='craft'){document.getElementById('craftLog').innerText=q.name+' Done!'}
+  if(q.type=='building'){setStatus('villageStatus','Done! Town Hall upgraded')}
+  if(q.type=='hero'){S.xp+=20;setStatus('heroStatus','Done! Hero +20 XP')}
+  if(q.type=='attack'){
+    S.xp+=30;S.gold+=80;
+    addReport(q,80,30);
+    let list=document.getElementById('attackList');
+    list.innerHTML=`<div class="attackItem"><span>✅ ${q.name} - Arrived! Report in 📋 Reports</span><b>Done</b></div>`+list.innerHTML;
+  }
+  if(S.xp>=100){S.lvl++;S.xp=0;setStatus('heroStatus','Hero Leveled Up to '+S.lvl)}
+  update();
+}
+function collect(){let bonus=S.weather=='Rain'?1.1:1;S.wood+=Math.floor(100*bonus);S.clay+=80;S.iron+=50;S.crop+=Math.floor(100*bonus);S.gold+=50;setStatus('villageStatus','Resources collected!');update()}
+function completeQuest(){S.gold+=100;S.xp+=50;if(S.xp>=100){S.lvl++;S.xp=0}update();setStatus('questStatus','Quest Claimed! +100 Gold')}
+function register(){let n=document.getElementById('uname').value||'Player';localStorage.setItem('aetheria_user',n);document.getElementById('villageName').innerText=n+"'s Village";document.getElementById('heroName').innerText=n;setStatus('authStatus','Welcome, '+n);show('village');update()}
+function sellMarket(){
+  let amt=+document.getElementById('mAmt').value;let res=document.getElementById('mRes').value;let resKey=res.toLowerCase();
+  let price=Math.floor(amt*1.2);let fee=Math.floor(price*0.05);let gain=price-fee;
+  S[resKey]-=amt;S.gold+=gain;
+  document.getElementById('marketLog').innerText=`Sold ${amt} ${res} for ${gain} Gold (5% fee: ${fee})`;
+  setStatus('marketStatus','Sold! Report saved in 📋 Reports');
+  addMarketReport('Sell',res,amt,gain,fee);
+  update();
+}
+function buyMarket(){
+  let amt=+document.getElementById('mAmt').value;let res=document.getElementById('mRes').value;let resKey=res.toLowerCase();
+  let cost=Math.floor(amt*1.3);
+  if(S.gold>=cost){S.gold-=cost;S[resKey]+=amt;document.getElementById('marketLog').innerText=`Bought ${amt} ${res} for ${cost} Gold`;setStatus('marketStatus','Bought! Report saved in 📋 Reports');addMarketReport('Buy',res,amt,cost,0);update()}
+  else{document.getElementById('marketLog').innerText='Not enough Gold'}
+}
+function barter(){let o=document.getElementById('bOffer').value;let w=document.getElementById('bWant').value;document.getElementById('barterLog').innerHTML+=`<br>Offer: ${o} for ${w} - Waiting for other player to confirm... [LOG SAVED]`}
+function buyPremium(){S.premium=true;document.getElementById('premStatus').innerText='Premium Active: +25% queue, Auto-Farm, Extra Market Slot, No Ads'}
+function pan(dx,dy){viewX=Math.max(0,Math.min(90,viewX+dx*5));viewY=Math.max(0,Math.min(90,viewY+dy*5));buildMap()}
+function centerMe(){viewX=S.myX-5;viewY=S.myY-5;buildMap();setStatus('villageStatus','Centered on your village')}
+function jumpTo(){let x=parseInt(document.getElementById('jumpX').value)||50;let y=parseInt(document.getElementById('jumpY').value)||50;viewX=Math.max(0,Math.min(90,x-5));viewY=Math.max(0,Math.min(90,y-5));buildMap()}
+function minimapJump(e){let r=e.currentTarget.getBoundingClientRect();let x=Math.floor((e.clientX-r.left)/r.width*100);let y=Math.floor((e.clientY-r.top)/r.height*100);viewX=Math.max(0,Math.min(90,x-5));viewY=Math.max(0,Math.min(90,y-5));buildMap()}
+function attackSelected(){if(!selected)return;let dist=Math.abs(selected.x-S.myX)+Math.abs(selected.y-S.myY);let time=getTime(Math.floor(dist/2)+5);queues.push({name:'Army to '+selected.x+','+selected.y,total:time,left:time,type:'attack',target:selected.x+','+selected.y});renderMini()}
+function buildMap(){
+  let g=document.getElementById('mapGrid');g.innerHTML='';
+  document.getElementById('viewCoord').innerText=`${viewX},${viewY} to ${viewX+9},${viewY+9}`;
+  for(let dy=0;dy<10;dy++)for(let dx=0;dx<10;dx++){
+    let x=viewX+dx,y=viewY+dy;let d=document.createElement('div');d.className='tile';
+    if(x==S.myX&&y==S.myY){d.className+=' me';d.innerHTML='🏰'}
+    else if(worldData[x+','+y]?.type=='player'){d.className+=' player';d.innerHTML='🏘️'}
+    else if(worldData[x+','+y]?.type=='npc'){d.className+=' npc';d.innerHTML='⛺'}
+    else{d.innerHTML=terrainFor(x,y)}
+    if(selected&&selected.x==x&&selected.y==y)d.classList.add('selected');
+    d.onclick=()=>{
+      selected={x,y};document.querySelectorAll('.tile').forEach(t=>t.classList.remove('selected'));d.classList.add('selected');
+      let dist=Math.abs(x-S.myX)+Math.abs(y-S.myY);let time=getTime(Math.floor(dist/2)+5);
+      let info=document.getElementById('mapInfo');info.classList.add('show');
+      let data=worldData[x+','+y];
+      if(x==S.myX&&y==S.myY){document.getElementById('infoTitle').innerText='🏰 Your Village';document.getElementById('infoText').innerText=`Coord: ${x}, ${y} | This is your home.`;document.getElementById('infoBtn').style.display='none'}
+      else if(data?.type=='player'){document.getElementById('infoTitle').innerText='🏘️ '+data.name;document.getElementById('infoText').innerText=`Coord: ${x}, ${y} | Distance: ${dist} | Travel: ${time}s | Player village`;document.getElementById('infoBtn').style.display='block'}
+      else if(data?.type=='npc'){document.getElementById('infoTitle').innerText='⛺ NPC Camp';document.getElementById('infoText').innerText=`Coord: ${x}, ${y} | Distance: ${dist} | Travel: ${time}s | Loot: Gold + XP`;document.getElementById('infoBtn').style.display='block'}
+      else{document.getElementById('infoTitle').innerText='🌲 Empty Land';document.getElementById('infoText').innerText=`Coord: ${x}, ${y} | Distance: ${dist} | You can expand here later.`;document.getElementById('infoBtn').style.display='none'}
+    };
+    g.appendChild(d)
+  }
+  let mm=document.getElementById('minimap');mm.innerHTML=`<div class="viewportBox" style="left:${viewX}%;top:${viewY}%;width:10%;height:100%"></div><div class="minimapMe" style="left:${S.myX}%;top:${S.myY}%"></div>`;
+  Object.keys(worldData).slice(0,300).forEach(k=>{let [px,py]=k.split(',').map(Number);let dot=document.createElement('div');dot.className='minimapDot';dot.style.left=px+'%';dot.style.top=py+'%';mm.appendChild(dot)});
+}
+buildMap();setInterval(()=>{if(Date.now()>=weatherEnds){let w=['Clear','Rain','Storm','Snow'];S.weather=w[Math.floor(Math.random()*w.length)];weatherEnds=Date.now()+21600000;}update()},1000);update();renderMini();
+</script>
+</body>
+</html>
