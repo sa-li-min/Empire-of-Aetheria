@@ -111,16 +111,16 @@ input:focus,select:focus{border-color:#facc15}
 
 <div id="barracks" class="page"><div class="card"><h2>⚔️ Barracks - Train Troops</h2><p class="small">🛡️ Infantry - Frontline tank &nbsp; 🏹 Archer - Long range &nbsp; 🐎 Cavalry - Fast charge &nbsp; 💣 Siege - Break walls</p><div id="troops"></div><div id="barracksStatus" class="statusLine"></div></div></div>
 
-<div id="market" class="page"><div class="card"><h2>📈 Exchange Market - Albion Style</h2><p class="small">Buy Order vs Sell Order. Price moves with real supply & demand. 5% fee on matched trades.</p>
+<div id="market" class="page"><div class="card"><h2>📈 Exchange Market</h2><p class="small">Buy / Sell with real order book. 5% fee on matched trades.</p>
 <select id="mRes" onchange="renderMarket()"><option>Wood</option><option>Clay</option><option>Iron</option><option>Crop</option></select>
-<div class="priceBox"><div><div class="small">🔴 Lowest Sell</div><b id="lowSell" style="color:#f87171">-</b></div><div><div class="small">💛 Last Price</div><b id="lastPrice" style="color:#facc15">-</b></div><div><div class="small">🟢 Highest Buy</div><b id="highBuy" style="color:#22c55e">-</b></div></div>
-<div class="orderBook"><b>🔴 Sell Orders - Cheapest First (Top 5)</b><div id="sellList" style="margin-top:8px"></div><div style="text-align:center;padding:8px 0;border-top:1px dashed #334155;border-bottom:1px dashed #334155;margin:10px 0"><b>Last Price: <span id="lastPrice2">-</span></b><div class="small">Spread: <span id="spread">-</span></div></div><b>🟢 Buy Orders - Highest First (Top 5)</b><div id="buyList" style="margin-top:8px"></div></div>
-<div class="small"><b>⚡ Instant Trade - Buy Now / Sell Now:</b></div>
-<div class="coordRow"><input id="mAmt" type="number" value="100" placeholder="Amount"><input id="mPrice" type="number" step="0.01" value="1.10" placeholder="Price per unit (for orders)"></div>
-<div class="deleteRow"><button class="btn btn2" onclick="buyNow()">⚡ Buy Now @ Lowest Sell</button><button class="btn" style="background:#ef4444;box-shadow:0 3px 0 #991b1b;color:#fff" onclick="sellNow()">⚡ Sell Now @ Highest Buy</button></div>
-<div class="small" style="margin-top:10px"><b>📝 Limit Order - Queue:</b></div>
+<div class="priceBox"><div><div class="small">🔴 Sell</div><b id="sellPrice" style="color:#f87171">-</b></div><div><div class="small">💛 Last</div><b id="lastPrice" style="color:#facc15">-</b></div><div><div class="small">🟢 Buy</div><b id="buyPrice" style="color:#22c55e">-</b></div></div>
+<div class="orderBook"><b>🔴 Sell Orders - Top 5</b><div id="sellList" style="margin-top:8px"></div><div style="text-align:center;padding:8px 0;border-top:1px dashed #334155;border-bottom:1px dashed #334155;margin:10px 0"><b>Last: <span id="lastPrice2">-</span></b><div class="small">Spread: <span id="spread">-</span></div></div><b>🟢 Buy Orders - Top 5</b><div id="buyList" style="margin-top:8px"></div></div>
+<div class="small"><b>⚡ Instant Trade:</b></div>
+<div class="coordRow"><input id="mAmt" type="number" value="100" placeholder="Amount"><input id="mPrice" type="number" step="0.01" value="1.10" placeholder="Price (for limit order)"></div>
+<div class="deleteRow"><button class="btn btn2" onclick="buyNow()">⚡ Buy Now</button><button class="btn" style="background:#ef4444;box-shadow:0 3px 0 #991b1b;color:#fff" onclick="sellNow()">⚡ Sell Now</button></div>
+<div class="small" style="margin-top:10px"><b>📝 Limit Order:</b></div>
 <div class="deleteRow"><button class="btn" style="background:#16a34a;color:#fff;box-shadow:0 3px 0 #14532d" onclick="placeOrder('buy')">🟢 Place Buy Order</button><button class="btn" style="background:#7f1d1d;color:#fff;box-shadow:0 3px 0 #450a0a" onclick="placeOrder('sell')">🔴 Place Sell Order</button></div>
-<p class="small">Buy Now = terus ambil Sell paling murah. Sell Now = terus jual kat Buy paling mahal. Limit Order = masuk queue, tunggu harga kau kena. Tap harga kat Order Book untuk auto isi Price.</p>
+<p class="small">Buy = price you pay now. Sell = price you get now. Limit Order = queue, wait for your price. Tap price in Order Book to use it.</p>
 <div><b>My Orders</b><div id="myOrders" style="margin-top:6px"></div></div>
 <p id="marketLog" class="small"></p><div id="marketStatus" class="statusLine"></div></div></div>
 
@@ -178,12 +178,12 @@ setInterval(botTick,25000);
 function renderMarket(){
   let res=document.getElementById('mRes').value;let m=market[res];
   m.buys.sort((a,b)=>b.price-a.price);m.sells.sort((a,b)=>a.price-b.price);
-  let low=m.sells.length?m.sells[0].price:null;let high=m.buys.length?m.buys[0].price:null;
-  document.getElementById('lowSell').innerText=low?low.toFixed(2)+' Gold':'-';
-  document.getElementById('highBuy').innerText=high?high.toFixed(2)+' Gold':'-';
+  let lowestSell=m.sells.length?m.sells[0].price:null;let highestBuy=m.buys.length?m.buys[0].price:null;
+  document.getElementById('sellPrice').innerText=highestBuy?highestBuy.toFixed(2)+' Gold':'-';
+  document.getElementById('buyPrice').innerText=lowestSell?lowestSell.toFixed(2)+' Gold':'-';
   document.getElementById('lastPrice').innerText=m.last.toFixed(2)+' Gold';
   document.getElementById('lastPrice2').innerText=m.last.toFixed(2)+' Gold';
-  document.getElementById('spread').innerText=(low&&high)?(low-high).toFixed(2)+' Gold':'-';
+  document.getElementById('spread').innerText=(lowestSell&&highestBuy)?(lowestSell-highestBuy).toFixed(2)+' Gold':'-';
   document.getElementById('sellList').innerHTML=m.sells.length?m.sells.slice(0,5).map(o=>`<div class="orderRow sell ${o.mine?'mine':''}" onclick="usePrice(${o.price})"><span>🔴 ${o.amt} @ ${o.price.toFixed(2)}</span><span>${o.mine?'YOU':o.who}</span></div>`).join(''):'<div class="small">No sell orders yet. Be the first seller.</div>';
   document.getElementById('buyList').innerHTML=m.buys.length?m.buys.slice(0,5).map(o=>`<div class="orderRow buy ${o.mine?'mine':''}" onclick="usePrice(${o.price})"><span>🟢 ${o.amt} @ ${o.price.toFixed(2)}</span><span>${o.mine?'YOU':o.who}</span></div>`).join(''):'<div class="small">No buy orders yet. Be the first buyer.</div>';
   let my=[];for(let r in market){market[r].buys.filter(o=>o.mine).forEach(o=>my.push({r,side:'Buy',...o}));market[r].sells.filter(o=>o.mine).forEach(o=>my.push({r,side:'Sell',...o}))}
