@@ -115,10 +115,12 @@ input:focus,select:focus{border-color:#facc15}
 <select id="mRes" onchange="renderMarket()"><option>Wood</option><option>Clay</option><option>Iron</option><option>Crop</option></select>
 <div class="priceBox"><div><div class="small">🔴 Lowest Sell</div><b id="lowSell" style="color:#f87171">-</b></div><div><div class="small">💛 Last Price</div><b id="lastPrice" style="color:#facc15">-</b></div><div><div class="small">🟢 Highest Buy</div><b id="highBuy" style="color:#22c55e">-</b></div></div>
 <div class="orderBook"><b>🔴 Sell Orders - Cheapest First</b><div id="sellList" style="margin-top:8px"></div><div style="text-align:center;padding:8px 0;border-top:1px dashed #334155;border-bottom:1px dashed #334155;margin:10px 0"><b>Last Price: <span id="lastPrice2">-</span></b><div class="small">Spread: <span id="spread">-</span></div></div><b>🟢 Buy Orders - Highest First</b><div id="buyList" style="margin-top:8px"></div></div>
-<div class="small"><b>Place Your Order:</b></div>
-<div class="coordRow"><input id="mAmt" type="number" value="100" placeholder="Amount"><input id="mPrice" type="number" step="0.01" value="1.10" placeholder="Price per unit"></div>
-<div class="deleteRow"><button class="btn btn2" style="box-shadow:0 3px 0 #15803d" onclick="placeOrder('buy')">🟢 Place Buy Order</button><button class="btn" style="background:#ef4444;box-shadow:0 3px 0 #991b1b;color:#fff" onclick="placeOrder('sell')">🔴 Place Sell Order</button></div>
-<p class="small">Tip: Tap a price in Order Book to use that price. Buy Order locks your Gold. Sell Order locks your resource. Cancel to get refund.</p>
+<div class="small"><b>⚡ Instant Trade - Buy Now / Sell Now:</b></div>
+<div class="coordRow"><input id="mAmt" type="number" value="100" placeholder="Amount"><input id="mPrice" type="number" step="0.01" value="1.10" placeholder="Price per unit (for orders)"></div>
+<div class="deleteRow"><button class="btn btn2" onclick="buyNow()">⚡ Buy Now @ Lowest Sell</button><button class="btn" style="background:#ef4444;box-shadow:0 3px 0 #991b1b;color:#fff" onclick="sellNow()">⚡ Sell Now @ Highest Buy</button></div>
+<div class="small" style="margin-top:10px"><b>📝 Limit Order - Queue:</b></div>
+<div class="deleteRow"><button class="btn" style="background:#16a34a;color:#fff;box-shadow:0 3px 0 #14532d" onclick="placeOrder('buy')">🟢 Place Buy Order</button><button class="btn" style="background:#7f1d1d;color:#fff;box-shadow:0 3px 0 #450a0a" onclick="placeOrder('sell')">🔴 Place Sell Order</button></div>
+<p class="small">Buy Now = terus ambil Sell paling murah. Sell Now = terus jual kat Buy paling mahal. Limit Order = masuk queue, tunggu harga kau kena. Tap harga kat Order Book untuk auto isi Price.</p>
 <div><b>My Orders</b><div id="myOrders" style="margin-top:6px"></div></div>
 <p id="marketLog" class="small"></p><div id="marketStatus" class="statusLine"></div></div></div>
 
@@ -154,7 +156,6 @@ let viewX=45, viewY=45;
 let worldData={};
 for(let i=0;i<1000;i++){let x=Math.floor(Math.random()*100),y=Math.floor(Math.random()*100);if(x==50&&y==50)continue;worldData[x+','+y]={type:'player',name:'Player'+(1000+i)}}
 for(let i=0;i<800;i++){let x=Math.floor(Math.random()*100),y=Math.floor(Math.random()*100);if(worldData[x+','+y])continue;worldData[x+','+y]={type:'npc'}}
-// --- EXCHANGE MARKET ---
 let botNames=['Aria','Kael','Ryn','Zed','Mira','Drax','Luna','Orin','Vex','Nia','Taro','Sena'];
 let market={Wood:{last:1.12,buys:[],sells:[]},Clay:{last:1.05,buys:[],sells:[]},Iron:{last:1.85,buys:[],sells:[]},Crop:{last:0.95,buys:[],sells:[]}};
 let orderId=1;
@@ -181,7 +182,7 @@ function renderMarket(){
   document.getElementById('lastPrice').innerText=m.last.toFixed(2)+' Gold';
   document.getElementById('lastPrice2').innerText=m.last.toFixed(2)+' Gold';
   document.getElementById('spread').innerText=(low&&high)?(low-high).toFixed(2)+' Gold':'-';
-  document.getElementById('sellList').innerHTML=m.sells.length?m.sells.map(o=>`<div class="orderRow sell ${o.mine?'mine':''}" onclick="usePrice(${o.price})"><span>🔴 ${o.amt} @ ${o.price.toFixed(2)}</span><span>${o.mine?'YOU':o.who} ${o.mine?'✖️':''}</span></div>`).join(''):'<div class="small">No sell orders yet. Be the first seller.</div>';
+  document.getElementById('sellList').innerHTML=m.sells.length?m.sells.map(o=>`<div class="orderRow sell ${o.mine?'mine':''}" onclick="usePrice(${o.price})"><span>🔴 ${o.amt} @ ${o.price.toFixed(2)}</span><span>${o.mine?'YOU':o.who}</span></div>`).join(''):'<div class="small">No sell orders yet. Be the first seller.</div>';
   document.getElementById('buyList').innerHTML=m.buys.length?m.buys.map(o=>`<div class="orderRow buy ${o.mine?'mine':''}" onclick="usePrice(${o.price})"><span>🟢 ${o.amt} @ ${o.price.toFixed(2)}</span><span>${o.mine?'YOU':o.who}</span></div>`).join(''):'<div class="small">No buy orders yet. Be the first buyer.</div>';
   let my=[];for(let r in market){market[r].buys.filter(o=>o.mine).forEach(o=>my.push({r,side:'Buy',...o}));market[r].sells.filter(o=>o.mine).forEach(o=>my.push({r,side:'Sell',...o}))}
   document.getElementById('myOrders').innerHTML=my.length?my.map(o=>`<div class="orderRow ${o.side=='Buy'?'buy':'sell'} mine"><span>${o.side} ${o.amt} ${o.r} @ ${o.price.toFixed(2)}</span><button style="background:#ef4444;color:#fff;border:0;border-radius:6px;padding:4px 8px" onclick="cancelOrder('${o.r}','${o.side}',${o.id})">Cancel</button></div>`).join(''):'<div class="small">You have no open orders.</div>';
@@ -193,6 +194,37 @@ function cancelOrder(res,side,id){
   else{S[res.toLowerCase()]+=o.amt;setStatus('marketStatus','Sell order cancelled. Resource refunded.')}
   update();renderMarket();
 }
+function buyNow(){
+  let res=document.getElementById('mRes').value;let amt=+document.getElementById('mAmt').value;let m=market[res];
+  if(!amt||amt<=0){setStatus('marketStatus','Enter valid amount.');return}
+  if(!m.sells.length){setStatus('marketStatus','No sell orders. Place a Buy Order instead.');return}
+  let left=amt;let totalCost=0;let got=0;
+  while(left>0&&m.sells.length){
+    let sell=m.sells[0];let take=Math.min(left,sell.amt);let cost=Math.floor(sell.price*take);let fee=Math.floor(cost*0.05);
+    if(S.gold<cost+fee){setStatus('marketStatus','Not enough Gold for Buy Now. Got '+got+' '+res);break}
+    S.gold-=cost+fee;S[res.toLowerCase()]+=take;totalCost+=cost+fee;got+=take;left-=take;sell.amt-=take;m.last=sell.price;
+    if(sell.amt<=0)m.sells.shift();
+    addMarketReport('Buy',res,take,cost+fee,fee);
+  }
+  if(got>0){document.getElementById('marketLog').innerText=`Buy Now: Bought ${got} ${res} for ${totalCost} Gold (incl fee)`;setStatus('marketStatus','Buy Now done! Bought '+got+' '+res);}
+  else if(left>0&&got==0){setStatus('marketStatus','Not enough Gold for Buy Now.')}
+  update();renderMarket();
+}
+function sellNow(){
+  let res=document.getElementById('mRes').value;let amt=+document.getElementById('mAmt').value;let m=market[res];
+  if(!amt||amt<=0){setStatus('marketStatus','Enter valid amount.');return}
+  if(!m.buys.length){setStatus('marketStatus','No buy orders. Place a Sell Order instead.');return}
+  if(S[res.toLowerCase()]<amt){setStatus('marketStatus','Not enough '+res+' to Sell Now.');return}
+  let left=amt;let totalGain=0;let sold=0;
+  while(left>0&&m.buys.length){
+    let buy=m.buys[0];let take=Math.min(left,buy.amt);let gain=Math.floor(buy.price*take);let fee=Math.floor(gain*0.05);
+    S[res.toLowerCase()]-=take;S.gold+=gain-fee;totalGain+=gain-fee;sold+=take;left-=take;buy.amt-=take;m.last=buy.price;
+    if(buy.amt<=0)m.buys.shift();
+    addMarketReport('Sell',res,take,gain-fee,fee);
+  }
+  if(sold>0){document.getElementById('marketLog').innerText=`Sell Now: Sold ${sold} ${res} for ${totalGain} Gold (after fee)`;setStatus('marketStatus','Sell Now done! Sold '+sold+' '+res);}
+  update();renderMarket();
+}
 function placeOrder(side){
   let res=document.getElementById('mRes').value;let amt=+document.getElementById('mAmt').value;let price=+document.getElementById('mPrice').value;
   if(!amt||amt<=0||!price||price<=0){setStatus('marketStatus','Enter valid amount and price.');return}
@@ -200,7 +232,6 @@ function placeOrder(side){
   if(side=='buy'){
     let cost=Math.floor(price*amt);if(S.gold<cost){setStatus('marketStatus','Not enough Gold to lock this Buy Order.');return}
     S.gold-=cost;
-    // try match with cheapest sells
     let left=amt;
     while(left>0&&m.sells.length&&m.sells[0].price<=price){
       let sell=m.sells[0];let take=Math.min(left,sell.amt);let tradePrice=sell.price;let tradeCost=Math.floor(tradePrice*take);let fee=Math.floor(tradeCost*0.05);
@@ -217,8 +248,7 @@ function placeOrder(side){
     let left=amt;
     while(left>0&&m.buys.length&&m.buys[0].price>=price){
       let buy=m.buys[0];let take=Math.min(left,buy.amt);let tradePrice=buy.price;let tradeGain=Math.floor(tradePrice*take);let fee=Math.floor(tradeGain*0.05);
-      S.gold+=tradeGain-fee;S[key]+=0;
-      // if buyer was YOU (self-trade edge), refund logic skipped - bots only in practice
+      S.gold+=tradeGain-fee;
       buy.amt-=take;left-=take;m.last=tradePrice;
       if(buy.amt<=0)m.buys.shift();
       addMarketReport('Sell',res,take,tradeGain-fee,fee);
