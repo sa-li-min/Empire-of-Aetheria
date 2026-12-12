@@ -351,8 +351,9 @@ function finishTask(q){
   if(q.type=='building'){setStatus('villageStatus','Done! Town Hall upgraded')}
   if(q.type=='hero'){S.xp+=20;setStatus('heroStatus','Done! Hero +20 XP')}
   if(q.type=='attack'){
-    S.xp+=30;S.gold+=80;
-    addReport(q,80,30);
+    let lootGold=50+Math.floor(Math.random()*71);
+    S.xp+=30;S.gold+=lootGold;
+    addReport(q,lootGold,30);
     let list=document.getElementById('attackList');
     list.innerHTML=`<div class="attackItem"><span>✅ ${q.name} - Arrived! Report in 📋 Reports</span><b>Done</b></div>`+list.innerHTML;
   }
