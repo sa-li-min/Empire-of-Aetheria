@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WORLD CONFLICTS - Reports With Delete</title>
+<title>WORLD CONFLICTS</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#0f172a;color:#fff;padding-bottom:84px;overflow-x:hidden;line-height:1.45}
@@ -96,7 +96,7 @@ input:focus,select:focus{border-color:#facc15}
 <div class="small">🗺️ Minimap - tap to jump:</div>
 <div class="minimap" id="minimap" onclick="minimapJump(event)"></div>
 <div id="mapInfo" class="infoBox"><b id="infoTitle">Select a tile</b><p id="infoText" class="small" style="margin:6px 0"></p><button class="btn" id="infoBtn" onclick="attackSelected()">⚔️ Attack This Tile</button></div>
-<div id="attackList"></div></div></div>
+<div id="mapStatus" class="statusLine"></div><div id="attackList"></div></div></div>
 
 <div id="reports" class="page"><div class="card"><h2>📋 Reports</h2><p class="small">Battle + Market only. Train / Craft no report. Tap report to read, tap 🗑️ to delete.</p>
 <div class="filterRow"><button id="fAll" class="active" onclick="setFilter('all')">All</button><button id="fBattle" onclick="setFilter('battle')">⚔️ Battle</button><button id="fMarket" onclick="setFilter('market')">🛒 Market</button></div>
@@ -105,7 +105,7 @@ input:focus,select:focus{border-color:#facc15}
 <div id="reportsStatus" class="statusLine"></div>
 <div id="reportsList" style="margin-top:12px"></div><div id="reportDetail"></div></div></div>
 
-<div id="village" class="page"><div class="card"><h2>🏰 My Village - <span id="villageName">World_Conflicts Prime</span> (<span id="villageCoord">50, 50</span>)</h2><div class="grid"><div>🪵 Wood: <b id="rWood">500</b></div><div>🧱 Clay: <b id="rClay">500</b></div><div>⛏️ Iron: <b id="rIron">300</b></div><div>🌾 Crop: <b id="rCrop">400</b></div><div>🪙 Gold: <b id="rGold">1000</b></div><div>💎 Gems: <b id="rGems">10</b></div></div><br><button class="btn" onclick="collect()">🌾 Collect Resources (+Weather Bonus)</button><br><br><div class="buildRow"><span class="buildIcon">🏛️</span><div style="flex:1"><b>Town Hall</b><div class="small">Upgrade your village center</div></div></div><button class="btn btn2" style="margin-top:10px" onclick="startTask('Upgrade Town Hall',20,'building')">🏛️ Upgrade Town Hall - 20s - 200 Wood, 100 Gold <span id="t-building"></span></button><div id="villageStatus" class="statusLine"></div></div>
+<div id="village" class="page"><div class="card"><h2>🏰 My Village - <span id="villageName">World Conflicts Prime</span> (<span id="villageCoord">50, 50</span>)</h2><div class="grid"><div>🪵 Wood: <b id="rWood">500</b></div><div>🧱 Clay: <b id="rClay">500</b></div><div>⛏️ Iron: <b id="rIron">300</b></div><div>🌾 Crop: <b id="rCrop">400</b></div><div>🪙 Gold: <b id="rGold">1000</b></div><div>💎 Gems: <b id="rGems">10</b></div></div><br><button class="btn" onclick="collect()">🌾 Collect Resources (+Weather Bonus)</button><br><br><div class="buildRow"><span class="buildIcon">🏛️</span><div style="flex:1"><b>Town Hall</b><div class="small">Upgrade your village center</div></div></div><button class="btn btn2" style="margin-top:10px" onclick="startTask('Upgrade Town Hall',20,'building')">🏛️ Upgrade Town Hall - 20s - 200 Wood, 100 Gold <span id="t-building"></span></button><div id="villageStatus" class="statusLine"></div></div>
 <div class="card"><h3>🏘️ Buildings</h3><div class="small">🏛️ Town Hall - Level 1<br>⚔️ Barracks - Train troops<br>🔨 Blacksmith - Craft equipment<br>🛒 Market - Trade resources<br>🌾 Farm - Produce Crop</div></div>
 </div>
 
@@ -148,6 +148,9 @@ input:focus,select:focus{border-color:#facc15}
 
 <script>
 let S={wood:500,clay:500,iron:300,crop:400,gold:1000,gems:10,xp:0,lvl:1,troops:{Infantry:5,Archer:3,Cavalry:1,Siege:0},weather:"Clear",premium:false,myX:50,myY:50};
+function saveGame(){try{localStorage.setItem('World_Conflicts_save',JSON.stringify(S))}catch(e){}}
+function loadGame(){try{let raw=localStorage.getItem('World_Conflicts_save');if(!raw)return;let d=JSON.parse(raw);if(!d||typeof d!=='object')return;for(let k in S){if(k in d)S[k]=d[k]}if(d.troops)for(let k in S.troops){if(k in d.troops)S.troops[k]=d.troops[k]}}catch(e){}}
+loadGame();
 let weatherEnds=Date.now()+21600000;
 function weatherLeft(){let s=Math.max(0,Math.floor((weatherEnds-Date.now())/1000));let h=String(Math.floor(s/3600)).padStart(2,'0');let m=String(Math.floor(s%3600/60)).padStart(2,'0');let sec=String(s%60).padStart(2,'0');return h+':'+m+':'+sec;}
 let units={Infantry:{atk:10,def:12,spd:6,carry:20,cost:50,time:9,icon:'🛡️',desc:'Frontline tank'},Archer:{atk:14,def:6,spd:8,carry:15,cost:70,time:8,icon:'🏹',desc:'Long range'},Cavalry:{atk:18,def:10,spd:14,carry:30,cost:120,time:12,icon:'🐎',desc:'Fast charge'},Siege:{atk:30,def:8,spd:3,carry:5,cost:250,time:20,icon:'💣',desc:'Break walls'}};
@@ -264,7 +267,7 @@ function terrainFor(x,y){let t=(x*7+y*13)%4;return ['🌲','','🪨',''][t]}
 function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.bottomNav button').forEach(b=>b.classList.remove('active'));let idx={home:0,auth:1,map:2,village:3,barracks:4,market:5,hero:6,craft:7,barter:8,reports:9,premium:10}[id];if(idx!==undefined)document.querySelectorAll('.bottomNav button')[idx].classList.add('active');if(id=='reports'){renderReports()}if(id=='market'){renderMarket()}window.scrollTo(0,0)}
 function getTime(base){let t=base;if(S.premium)t=Math.ceil(t*0.75);if(S.weather=='Storm')t=Math.ceil(t*1.2);return t}
 function setStatus(id,msg){let el=document.getElementById(id);if(el)el.innerText=msg}
-function update(){document.getElementById('topRes').innerText=`🪙 ${S.gold} | 💎 ${S.gems} | ${S.weather}`;['Wood','Clay','Iron','Crop','Gold','Gems'].forEach(k=>{let el=document.getElementById('r'+k);if(el)el.innerText=S[k.toLowerCase()]});document.getElementById('hXp').innerText=S.xp;document.getElementById('heroLvl').innerText='Lvl '+S.lvl;document.getElementById('hAtk').innerText=12+S.lvl*2;document.getElementById('hDef').innerText=10+S.lvl*2;document.getElementById('hLead').innerText=8+S.lvl;renderTroops();renderWeather()}
+function update(){saveGame();document.getElementById('topRes').innerText=`🪙 ${S.gold} | 💎 ${S.gems} | ${S.weather}`;['Wood','Clay','Iron','Crop','Gold','Gems'].forEach(k=>{let el=document.getElementById('r'+k);if(el)el.innerText=S[k.toLowerCase()]});document.getElementById('hXp').innerText=S.xp;document.getElementById('heroLvl').innerText='Lvl '+S.lvl;document.getElementById('hAtk').innerText=12+S.lvl*2;document.getElementById('hDef').innerText=10+S.lvl*2;document.getElementById('hLead').innerText=8+S.lvl;renderTroops();renderWeather()}
 function renderWeather(){let wIcon=S.weather=='Rain'?'🌧️':S.weather=='Storm'?'⛈️':S.weather=='Snow'?'❄️':'☀️';let eff=S.weather=='Rain'?'+10% Farm Production':S.weather=='Storm'?'-20% Troop Speed':S.weather=='Snow'?'+20% Defense':'No effect';document.getElementById('weatherBox').innerHTML=`<b>${wIcon} Weather:</b> ${S.weather} - ${eff} <br><span class="small">Next change in <b style="color:#facc15">⏳ ${weatherLeft()}</b></span>`;document.getElementById('quest').innerText='Train 5 troops and collect resources.'}
 function renderTroops(){let h='';for(let k in units){let q=queues.find(x=>x.extra==k);let mini=q?`<span class="miniTimer">⏳ ${q.left}s</span>`:'';h+=`<div class="troopCard"><div class="troopIcon">${units[k].icon}</div><div class="troopInfo"><b>${k}</b> <span class="small">- ${units[k].desc}</span><div class="small">Owned: ${S.troops[k]} | ⚔️ ${units[k].atk} 🛡️ ${units[k].def} 💨 ${units[k].spd} 🎒 ${units[k].carry} | 🪙 ${units[k].cost} Gold</div><button class="btn" style="margin-top:8px" onclick="train('${k}')">➕ Train ${k} - ${getTime(units[k].time)}s ${mini}</button></div></div>`}document.getElementById('troops').innerHTML=h}
 function startTask(name,baseTime,type,extra){
@@ -365,7 +368,7 @@ function pan(dx,dy){viewX=Math.max(0,Math.min(90,viewX+dx*5));viewY=Math.max(0,M
 function centerMe(){viewX=S.myX-5;viewY=S.myY-5;buildMap();setStatus('villageStatus','Centered on your village')}
 function jumpTo(){let x=parseInt(document.getElementById('jumpX').value)||50;let y=parseInt(document.getElementById('jumpY').value)||50;viewX=Math.max(0,Math.min(90,x-5));viewY=Math.max(0,Math.min(90,y-5));buildMap()}
 function minimapJump(e){let r=e.currentTarget.getBoundingClientRect();let x=Math.floor((e.clientX-r.left)/r.width*100);let y=Math.floor((e.clientY-r.top)/r.height*100);viewX=Math.max(0,Math.min(90,x-5));viewY=Math.max(0,Math.min(90,y-5));buildMap()}
-function attackSelected(){if(!selected)return;let dist=Math.abs(selected.x-S.myX)+Math.abs(selected.y-S.myY);let time=getTime(Math.floor(dist/2)+5);queues.push({name:'Army to '+selected.x+','+selected.y,total:time,left:time,type:'attack',target:selected.x+','+selected.y});renderMini()}
+function attackSelected(){if(!selected)return;let totalTroops=Object.values(S.troops).reduce((a,b)=>a+b,0);if(totalTroops<=0){setStatus('mapStatus','No troops! Train troops in Barracks first.');return}let used=null;for(let k of ['Infantry','Archer','Cavalry','Siege']){if(S.troops[k]>0){used=k;break}}S.troops[used]--;let dist=Math.abs(selected.x-S.myX)+Math.abs(selected.y-S.myY);let time=getTime(Math.floor(dist/2)+5);queues.push({name:'Army to '+selected.x+','+selected.y,total:time,left:time,type:'attack',target:selected.x+','+selected.y});setStatus('mapStatus','Army sent! 1 '+used+' marching.');update();renderMini()}
 function buildMap(){
   let g=document.getElementById('mapGrid');g.innerHTML='';
   document.getElementById('viewCoord').innerText=`${viewX},${viewY} to ${viewX+9},${viewY+9}`;
