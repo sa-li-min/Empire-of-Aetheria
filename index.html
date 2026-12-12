@@ -1,15 +1,3 @@
-<!-- ============================================================
-DIREKTORI CODE - WORLD CONFLICTS / EMPIRE OF AETHERIA
-Cara guna: Ctrl+F -> taip Kod, contoh B034 -> terus lompat ke kod tu.
-A = Page | B = Button | F = Fungsi | D = Data
-Nota penuh: Nota_Direktori_Code.txt
-
-A001 Home | A002 Login | A003 Map | A004 Village | A005 Barracks
-A006 Market | A007 Hero | A008 Craft | A009 Barter | A010 Reports
-A011 Premium | A012 BottomNav | A013 Header
-B022 Attack | B034 Buy Now | B035 Sell Now | B036/B037 Limit Order
-F007 renderMini (countdown) | F026 renderMarket | F035 renderReports
-============================================================ -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -91,117 +79,90 @@ input:focus,select:focus{border-color:#facc15}
 </style>
 </head>
 <body>
-<!--  HEADER atas sticky - nama game + resources + countdown -->
 <header><b>⚔️ World Conflicts</b><span><span id="topRes"></span> <span id="headerTimer" class="headerTimer"></span></span></header>
 
-<!--  PAGE -->
 <div id="home" class="page active">
-<div class="card"><h1>🏰 Build Your World</h1><p>Build, train, trade, conquer. Real-time multiplayer strategy.</p><p id="weatherBox"></p><!--  BUTTON show('auth') --><button class="btn" onclick="show('auth')">▶️ Play Now - Register Free</button><div class="small" style="margin-top:10px"><b>📖 Tutorial:</b> 1. Register 2. Collect resources 3. Train troops 4. Attack NPC Camp 5. Trade in Market</div></div>
-<div class="card"><h3>🎯 Daily Quest</h3><p id="quest"></p><!--  BUTTON completeQuest() --><button class="btn btn2" onclick="completeQuest()">🎁 Claim +100 Gold, +50 XP</button><div id="questStatus" class="statusLine"></div></div>
-<div class="card"><h3>📋 Latest Reports</h3><div id="homeReports" class="small">No reports yet. Attack or trade in Market to get a report.</div><!--  BUTTON show('reports') --><button class="btn" style="margin-top:8px" onclick="show('reports')">📋 Open All Reports</button></div>
+<div class="card"><h1>🏰 Build Your World</h1><p>Build, train, trade, conquer. Real-time multiplayer strategy.</p><p id="weatherBox"></p><button class="btn" onclick="show('auth')">▶️ Play Now - Register Free</button><div class="small" style="margin-top:10px"><b>📖 Tutorial:</b> 1. Register 2. Collect resources 3. Train troops 4. Attack NPC Camp 5. Trade in Market</div></div>
+<div class="card"><h3>🎯 Daily Quest</h3><p id="quest"></p><button class="btn btn2" onclick="completeQuest()">🎁 Claim +100 Gold, +50 XP</button><div id="questStatus" class="statusLine"></div></div>
+<div class="card"><h3>📋 Latest Reports</h3><div id="homeReports" class="small">No reports yet. Attack or trade in Market to get a report.</div><button class="btn" style="margin-top:8px" onclick="show('reports')">📋 Open All Reports</button></div>
 </div>
 
-<!--  PAGE -->
-<div id="auth" class="page"><div class="card"><h2>🔑 Register / Login</h2><input id="uname" placeholder="Username"><input id="upass" type="password" placeholder="Password"><!--  BUTTON register() --><button class="btn" onclick="register()">⚔️ Create Account & Play</button><p class="small">Demo only. Saved in your browser.</p><div id="authStatus" class="statusLine"></div></div></div>
+<div id="auth" class="page"><div class="card"><h2>🔑 Register / Login</h2><input id="uname" placeholder="Username"><input id="upass" type="password" placeholder="Password"><button class="btn" onclick="register()">⚔️ Create Account & Play</button><p class="small">Demo only. Saved in your browser.</p><div id="authStatus" class="statusLine"></div></div></div>
 
-<!--  PAGE -->
 <div id="map" class="page"><div class="card"><h2>🗺️ World Map - 100 x 100</h2><p class="small">World: <b>10,000 tiles</b> | Players: <b>1,000</b> | You: <b id="myCoord">50, 50</b> | Viewing: <b id="viewCoord">45,45 to 54,54</b></p>
-<div class="coordRow"><input id="jumpX" type="number" placeholder="X 0-99" value="50"><input id="jumpY" type="number" placeholder="Y 0-99" value="50"><!--  BUTTON jumpTo() --><button class="btn" style="flex:1" onclick="jumpTo()">📍 Jump</button></div>
+<div class="coordRow"><input id="jumpX" type="number" placeholder="X 0-99" value="50"><input id="jumpY" type="number" placeholder="Y 0-99" value="50"><button class="btn" style="flex:1" onclick="jumpTo()">📍 Jump</button></div>
 <div class="mapWrap"><div class="map" id="mapGrid"></div></div>
-<div class="mapControls"><!--  BUTTON pan(-1,0) --><button onclick="pan(-1,0)">⬅️</button><!--  BUTTON pan(1,0) --><button onclick="pan(1,0)">➡️</button><!--  BUTTON pan(0,-1) --><button onclick="pan(0,-1)">⬆️</button><!--  BUTTON pan(0,1) --><button onclick="pan(0,1)">⬇️</button><!--  BUTTON centerMe() --><button onclick="centerMe()">⌖ Me</button></div>
+<div class="mapControls"><button onclick="pan(-1,0)">⬅️</button><button onclick="pan(1,0)">➡️</button><button onclick="pan(0,-1)">⬆️</button><button onclick="pan(0,1)">⬇️</button><button onclick="centerMe()">⌖ Me</button></div>
 <div class="small">🗺️ Minimap - tap to jump:</div>
 <div class="minimap" id="minimap" onclick="minimapJump(event)"></div>
-<div id="mapInfo" class="infoBox"><b id="infoTitle">Select a tile</b><p id="infoText" class="small" style="margin:6px 0"></p><!--  BUTTON attackSelected() --><button class="btn" id="infoBtn" onclick="attackSelected()">⚔️ Attack This Tile</button></div>
+<div id="mapInfo" class="infoBox"><b id="infoTitle">Select a tile</b><p id="infoText" class="small" style="margin:6px 0"></p><button class="btn" id="infoBtn" onclick="attackSelected()">⚔️ Attack This Tile</button></div>
 <div id="attackList"></div></div></div>
 
-<!--  PAGE -->
 <div id="reports" class="page"><div class="card"><h2>📋 Reports</h2><p class="small">Battle + Market only. Train / Craft no report. Tap report to read, tap 🗑️ to delete.</p>
-<div class="filterRow"><!--  BUTTON setFilter('all') --><button id="fAll" class="active" onclick="setFilter('all')">All</button><!--  BUTTON setFilter('battle') --><button id="fBattle" onclick="setFilter('battle')">⚔️ Battle</button><!--  BUTTON setFilter('market') --><button id="fMarket" onclick="setFilter('market')">🛒 Market</button></div>
-<!--  BUTTON markAllRead() --><button class="btn btn2" onclick="markAllRead()">✅ Mark All As Read</button>
-<div class="deleteRow"><!--  BUTTON deleteRead() --><button style="background:#334155;color:#fff" onclick="deleteRead()">🗑️ Delete Read</button><!--  BUTTON clearAllReports() --><button id="clearBtn" style="background:#ef4444;color:#fff" onclick="clearAllReports()">🗑️ Clear All</button></div>
+<div class="filterRow"><button id="fAll" class="active" onclick="setFilter('all')">All</button><button id="fBattle" onclick="setFilter('battle')">⚔️ Battle</button><button id="fMarket" onclick="setFilter('market')">🛒 Market</button></div>
+<button class="btn btn2" onclick="markAllRead()">✅ Mark All As Read</button>
+<div class="deleteRow"><button style="background:#334155;color:#fff" onclick="deleteRead()">🗑️ Delete Read</button><button id="clearBtn" style="background:#ef4444;color:#fff" onclick="clearAllReports()">🗑️ Clear All</button></div>
 <div id="reportsStatus" class="statusLine"></div>
 <div id="reportsList" style="margin-top:12px"></div><div id="reportDetail"></div></div></div>
 
-<!--  PAGE -->
-<!--  BUTTON Upgrade Town Hall -->
-<div id="village" class="page"><div class="card"><h2>🏰 My Village - <span id="villageName">Aetheria Prime</span> (<span id="villageCoord">50, 50</span>)</h2><div class="grid"><div>🪵 Wood: <b id="rWood">500</b></div><div>🧱 Clay: <b id="rClay">500</b></div><div>⛏️ Iron: <b id="rIron">300</b></div><div>🌾 Crop: <b id="rCrop">400</b></div><div>🪙 Gold: <b id="rGold">1000</b></div><div>💎 Gems: <b id="rGems">10</b></div></div><br><!--  BUTTON collect() --><button class="btn" onclick="collect()">🌾 Collect Resources (+Weather Bonus)</button><br><br><div class="buildRow"><span class="buildIcon">🏛️</span><div style="flex:1"><b>Town Hall</b><div class="small">Upgrade your village center</div></div></div><button class="btn btn2" style="margin-top:10px" onclick="startTask('Upgrade Town Hall',20,'building')">🏛️ Upgrade Town Hall - 20s - 200 Wood, 100 Gold <span id="t-building"></span></button><div id="villageStatus" class="statusLine"></div></div>
+<div id="village" class="page"><div class="card"><h2>🏰 My Village - <span id="villageName">Aetheria Prime</span> (<span id="villageCoord">50, 50</span>)</h2><div class="grid"><div>🪵 Wood: <b id="rWood">500</b></div><div>🧱 Clay: <b id="rClay">500</b></div><div>⛏️ Iron: <b id="rIron">300</b></div><div>🌾 Crop: <b id="rCrop">400</b></div><div>🪙 Gold: <b id="rGold">1000</b></div><div>💎 Gems: <b id="rGems">10</b></div></div><br><button class="btn" onclick="collect()">🌾 Collect Resources (+Weather Bonus)</button><br><br><div class="buildRow"><span class="buildIcon">🏛️</span><div style="flex:1"><b>Town Hall</b><div class="small">Upgrade your village center</div></div></div><button class="btn btn2" style="margin-top:10px" onclick="startTask('Upgrade Town Hall',20,'building')">🏛️ Upgrade Town Hall - 20s - 200 Wood, 100 Gold <span id="t-building"></span></button><div id="villageStatus" class="statusLine"></div></div>
 <div class="card"><h3>🏘️ Buildings</h3><div class="small">🏛️ Town Hall - Level 1<br>⚔️ Barracks - Train troops<br>🔨 Blacksmith - Craft equipment<br>🛒 Market - Trade resources<br>🌾 Farm - Produce Crop</div></div>
 </div>
 
-<!--  PAGE -->
 <div id="barracks" class="page"><div class="card"><h2>⚔️ Barracks - Train Troops</h2><p class="small">🛡️ Infantry - Frontline tank &nbsp; 🏹 Archer - Long range &nbsp; 🐎 Cavalry - Fast charge &nbsp; 💣 Siege - Break walls</p><div id="troops"></div><div id="barracksStatus" class="statusLine"></div></div></div>
 
-<!--  PAGE -->
 <div id="market" class="page"><div class="card"><h2>📈 Exchange Market</h2><p class="small">Buy / Sell with real order book. 5% fee on matched trades.</p>
 <select id="mRes" onchange="renderMarket()"><option>Wood</option><option>Clay</option><option>Iron</option><option>Crop</option></select>
 <div class="priceBox"><div><div class="small">🔴 Sell</div><b id="sellPrice" style="color:#f87171">-</b></div><div><div class="small">💛 Last</div><b id="lastPrice" style="color:#facc15">-</b></div><div><div class="small">🟢 Buy</div><b id="buyPrice" style="color:#22c55e">-</b></div></div>
 <div class="orderBook"><b>🔴 Sell Orders - Top 5</b><div class="small">High at top, low at bottom (near Last)</div><div id="sellList" style="margin-top:8px"></div><div style="text-align:center;padding:8px 0;border-top:1px dashed #334155;border-bottom:1px dashed #334155;margin:10px 0"><b>Last: <span id="lastPrice2">-</span></b><div class="small">Spread: <span id="spread">-</span></div></div><b>🟢 Buy Orders - Top 5</b><div id="buyList" style="margin-top:8px"></div></div>
 <div class="small"><b>⚡ Instant Trade:</b></div>
 <div class="coordRow"><input id="mAmt" type="number" value="100" placeholder="Amount"><input id="mPrice" type="number" step="0.01" value="1.10" placeholder="Price (for limit order)"></div>
-<div class="deleteRow"><!--  BUTTON buyNow() --><button class="btn btn2" onclick="buyNow()">⚡ Buy Now</button><!--  BUTTON sellNow() --><button class="btn" style="background:#ef4444;box-shadow:0 3px 0 #991b1b;color:#fff" onclick="sellNow()">⚡ Sell Now</button></div>
+<div class="deleteRow"><button class="btn btn2" onclick="buyNow()">⚡ Buy Now</button><button class="btn" style="background:#ef4444;box-shadow:0 3px 0 #991b1b;color:#fff" onclick="sellNow()">⚡ Sell Now</button></div>
 <div class="small" style="margin-top:10px"><b>📝 Limit Order:</b></div>
-<div class="deleteRow"><!--  BUTTON placeOrder('buy') --><button class="btn" style="background:#16a34a;color:#fff;box-shadow:0 3px 0 #14532d" onclick="placeOrder('buy')">🟢 Place Buy Order</button><!--  BUTTON placeOrder('sell') --><button class="btn" style="background:#7f1d1d;color:#fff;box-shadow:0 3px 0 #450a0a" onclick="placeOrder('sell')">🔴 Place Sell Order</button></div>
+<div class="deleteRow"><button class="btn" style="background:#16a34a;color:#fff;box-shadow:0 3px 0 #14532d" onclick="placeOrder('buy')">🟢 Place Buy Order</button><button class="btn" style="background:#7f1d1d;color:#fff;box-shadow:0 3px 0 #450a0a" onclick="placeOrder('sell')">🔴 Place Sell Order</button></div>
 <p class="small">Buy = price you pay now. Sell = price you get now. Limit Order = queue, wait for your price. Tap price in Order Book to use it.</p>
 <div><b>My Orders</b><div id="myOrders" style="margin-top:6px"></div></div>
 <p id="marketLog" class="small"></p><div id="marketStatus" class="statusLine"></div></div></div>
 
-<!--  PAGE -->
-<!--  BUTTON Hero Training -->
 <div id="hero" class="page"><div class="card"><h2>🦸 Hero - <span id="heroName">Kael</span> <span class="badge" id="heroLvl">Lvl 1</span></h2><div style="font-size:48px">🦸‍♂️</div><p>⚔️ Attack: <b id="hAtk">12</b> | 🛡️ Defense: <b id="hDef">10</b> | 👑 Leadership: <b id="hLead">8</b></p><p>⭐ XP: <b id="hXp">0</b> / 100 | 🗡️ Equipment: <b id="hEq">Iron Sword (+3 Attack)</b></p><button class="btn" onclick="startTask('Hero Training',10,'hero')">🏋️ Train Hero - 10s - +20 XP <span id="t-hero"></span></button><div id="heroStatus" class="statusLine"></div></div></div>
 
-<!--  PAGE -->
-<!--  BUTTON Craft Iron Sword -->
-<!--  BUTTON Craft Leather Armor -->
 <div id="craft" class="page"><div class="card"><h2>🔨 Blacksmith - Level 2</h2><p>Recipes unlock by Blacksmith level. Uses Wood, Iron, Leather, Crystal.</p><button class="btn" onclick="startTask('Craft Iron Sword',15,'craft')">🗡️ Craft Iron Sword - 15s <span id="t-craft1"></span></button><br><br><button class="btn btn2" onclick="startTask('Craft Leather Armor',12,'craft')">🦺 Craft Leather Armor - 12s <span id="t-craft2"></span></button><p id="craftLog"></p></div></div>
 
-<!--  PAGE -->
-<div id="barter" class="page"><div class="card"><h2>🤝 Player-to-Player Barter</h2><p class="small">Both players must confirm. Trade log prevents scams.</p><input id="bOffer" placeholder="Your Offer: e.g. 100 Wood"><input id="bWant" placeholder="You Want: e.g. 80 Iron"><!--  BUTTON barter() --><button class="btn" onclick="barter()">🤝 Create Barter Offer</button><p id="barterLog"></p></div></div>
+<div id="barter" class="page"><div class="card"><h2>🤝 Player-to-Player Barter</h2><p class="small">Both players must confirm. Trade log prevents scams.</p><input id="bOffer" placeholder="Your Offer: e.g. 100 Wood"><input id="bWant" placeholder="You Want: e.g. 80 Iron"><button class="btn" onclick="barter()">🤝 Create Barter Offer</button><p id="barterLog"></p></div></div>
 
-<!--  PAGE -->
-<div id="premium" class="page"><div class="card"><h2>👑 Premium - QoL Only, NOT Pay-to-Win</h2><p>✅ +25% Building Queue<br>✅ Auto-Farm<br>✅ Extra Market Slot<br>✅ No Ads<br>❌ No OP troops, no extra stats</p><!--  BUTTON buyPremium() --><button class="btn" onclick="buyPremium()">👑 Activate Premium (Demo)</button><p id="premStatus"></p></div></div>
+<div id="premium" class="page"><div class="card"><h2>👑 Premium - QoL Only, NOT Pay-to-Win</h2><p>✅ +25% Building Queue<br>✅ Auto-Farm<br>✅ Extra Market Slot<br>✅ No Ads<br>❌ No OP troops, no extra stats</p><button class="btn" onclick="buyPremium()">👑 Activate Premium (Demo)</button><p id="premStatus"></p></div></div>
 
 <nav class="bottomNav" id="bottomNav">
-<!--  BUTTON show('home') --><button onclick="show('home')" class="active">🏠<span class="lbl">Home</span></button>
-<!--  BUTTON show('auth') --><button onclick="show('auth')">🔑<span class="lbl">Login</span></button>
-<!--  BUTTON show('map') --><button onclick="show('map')">🗺️<span class="lbl">Map</span></button>
-<!--  BUTTON show('village') --><button onclick="show('village')">🏘️<span class="lbl">Village</span></button>
-<!--  BUTTON show('barracks') --><button onclick="show('barracks')">⚔️<span class="lbl">Army</span></button>
-<!--  BUTTON show('market') --><button onclick="show('market')">🛒<span class="lbl">Market</span></button>
-<!--  BUTTON show('hero') --><button onclick="show('hero')">🦸<span class="lbl">Hero</span></button>
-<!--  BUTTON show('craft') --><button onclick="show('craft')">🔨<span class="lbl">Craft</span></button>
-<!--  BUTTON show('barter') --><button onclick="show('barter')">🤝<span class="lbl">Barter</span></button>
-<!--  BUTTON show('reports') --><button onclick="show('reports')">📋<span class="lbl">Reports</span><span id="reportBadge" class="notif">0</span></button>
-<!--  BUTTON show('premium') --><button onclick="show('premium')">👑<span class="lbl">Premium</span></button>
+<button onclick="show('home')" class="active">🏠<span class="lbl">Home</span></button>
+<button onclick="show('auth')">🔑<span class="lbl">Login</span></button>
+<button onclick="show('map')">🗺️<span class="lbl">Map</span></button>
+<button onclick="show('village')">🏘️<span class="lbl">Village</span></button>
+<button onclick="show('barracks')">⚔️<span class="lbl">Army</span></button>
+<button onclick="show('market')">🛒<span class="lbl">Market</span></button>
+<button onclick="show('hero')">🦸<span class="lbl">Hero</span></button>
+<button onclick="show('craft')">🔨<span class="lbl">Craft</span></button>
+<button onclick="show('barter')">🤝<span class="lbl">Barter</span></button>
+<button onclick="show('reports')">📋<span class="lbl">Reports</span><span id="reportBadge" class="notif">0</span></button>
+<button onclick="show('premium')">👑<span class="lbl">Premium</span></button>
 </nav>
 
 <script>
-//  DATA Player S
 let S={wood:500,clay:500,iron:300,crop:400,gold:1000,gems:10,xp:0,lvl:1,troops:{Infantry:5,Archer:3,Cavalry:1,Siege:0},weather:"Clear",premium:false,myX:50,myY:50};
-//  DATA WeatherEnds
 let weatherEnds=Date.now()+21600000;
-//  FUNGSI weatherLeft - Ctrl+F  untuk cari
 function weatherLeft(){let s=Math.max(0,Math.floor((weatherEnds-Date.now())/1000));let h=String(Math.floor(s/3600)).padStart(2,'0');let m=String(Math.floor(s%3600/60)).padStart(2,'0');let sec=String(s%60).padStart(2,'0');return h+':'+m+':'+sec;}
-//  DATA Askar units
 let units={Infantry:{atk:10,def:12,spd:6,carry:20,cost:50,time:9,icon:'🛡️',desc:'Frontline tank'},Archer:{atk:14,def:6,spd:8,carry:15,cost:70,time:8,icon:'🏹',desc:'Long range'},Cavalry:{atk:18,def:10,spd:14,carry:30,cost:120,time:12,icon:'🐎',desc:'Fast charge'},Siege:{atk:30,def:8,spd:3,carry:5,cost:250,time:20,icon:'💣',desc:'Break walls'}};
-//  DATA Queues
-let queues=[];let selected=null;//  DATA Reports
-let reports=[];let unread=0;let reportFilter='all';let clearArmed=false;
-//  DATA Viewport Map
+let queues=[];let selected=null;let reports=[];let unread=0;let reportFilter='all';let clearArmed=false;
 let viewX=45, viewY=45;
-//  DATA World 100x100
 let worldData={};
 for(let i=0;i<1000;i++){let x=Math.floor(Math.random()*100),y=Math.floor(Math.random()*100);if(x==50&&y==50)continue;worldData[x+','+y]={type:'player',name:'Player'+(1000+i)}}
 for(let i=0;i<800;i++){let x=Math.floor(Math.random()*100),y=Math.floor(Math.random()*100);if(worldData[x+','+y])continue;worldData[x+','+y]={type:'npc'}}
 let botNames=['Aria','Kael','Ryn','Zed','Mira','Drax','Luna','Orin','Vex','Nia','Taro','Sena','Kira','Juno','Pike','Wren'];
-//  DATA Market
 let market={Wood:{last:1.12,buys:[],sells:[]},Clay:{last:1.05,buys:[],sells:[]},Iron:{last:1.85,buys:[],sells:[]},Crop:{last:0.95,buys:[],sells:[]}};
 let orderId=1;
-//  FUNGSI seedMarket - Ctrl+F  untuk cari
 function seedMarket(){for(let res in market){let base=market[res].last;let amts=[40,60,80,100,150];
 market[res].buys=[0,1,2,3,4].map(i=>({id:orderId++,who:botNames[Math.floor(Math.random()*botNames.length)],amt:amts[i],price:+(base-0.02-(i*0.03)).toFixed(2),mine:false}));
 market[res].sells=[0,1,2,3,4].map(i=>({id:orderId++,who:botNames[Math.floor(Math.random()*botNames.length)],amt:amts[4-i],price:+(base+0.02+(i*0.03)).toFixed(2),mine:false}));}}
 seedMarket();
-//  FUNGSI botTick - Ctrl+F  untuk cari
 function botTick(){
   let ress=['Wood','Clay','Iron','Crop'];let res=ress[Math.floor(Math.random()*ress.length)];
   let m=market[res];let total=m.buys.length+m.sells.length;if(total>=20)return;
@@ -214,7 +175,6 @@ function botTick(){
   if(document.getElementById('market')&&document.getElementById('market').classList.contains('active'))renderMarket();
 }
 setInterval(botTick,25000);
-//  FUNGSI renderMarket - Ctrl+F  untuk cari
 function renderMarket(){
   let res=document.getElementById('mRes').value;let m=market[res];
   m.buys.sort((a,b)=>b.price-a.price);m.sells.sort((a,b)=>a.price-b.price);
@@ -229,16 +189,13 @@ function renderMarket(){
   let my=[];for(let r in market){market[r].buys.filter(o=>o.mine).forEach(o=>my.push({r,side:'Buy',...o}));market[r].sells.filter(o=>o.mine).forEach(o=>my.push({r,side:'Sell',...o}))}
   document.getElementById('myOrders').innerHTML=my.length?my.map(o=>`<div class="orderRow ${o.side=='Buy'?'buy':'sell'} mine"><span>${o.side} ${o.amt} ${o.r} @ ${o.price.toFixed(2)}</span><button style="background:#ef4444;color:#fff;border:0;border-radius:6px;padding:4px 8px" onclick="cancelOrder('${o.r}','${o.side}',${o.id})">Cancel</button></div>`).join(''):'<div class="small">You have no open orders.</div>';
 }
-//  FUNGSI usePrice - Ctrl+F  untuk cari
 function usePrice(p){document.getElementById('mPrice').value=p.toFixed(2)}
-//  FUNGSI cancelOrder - Ctrl+F  untuk cari
 function cancelOrder(res,side,id){
   let m=market[res];let key=side=='Buy'?'buys':'sells';let idx=m[key].findIndex(o=>o.id==id);if(idx<0)return;let o=m[key][idx];m[key].splice(idx,1);
   if(side=='Buy'){S.gold+=Math.floor(o.price*o.amt);setStatus('marketStatus','Buy order cancelled. Gold refunded.')}
   else{S[res.toLowerCase()]+=o.amt;setStatus('marketStatus','Sell order cancelled. Resource refunded.')}
   update();renderMarket();
 }
-//  FUNGSI buyNow - Ctrl+F  untuk cari
 function buyNow(){
   let res=document.getElementById('mRes').value;let amt=+document.getElementById('mAmt').value;let m=market[res];
   if(!amt||amt<=0){setStatus('marketStatus','Enter valid amount.');return}
@@ -255,7 +212,6 @@ function buyNow(){
   else if(left>0&&got==0){setStatus('marketStatus','Not enough Gold for Buy Now.')}
   update();renderMarket();
 }
-//  FUNGSI sellNow - Ctrl+F  untuk cari
 function sellNow(){
   let res=document.getElementById('mRes').value;let amt=+document.getElementById('mAmt').value;let m=market[res];
   if(!amt||amt<=0){setStatus('marketStatus','Enter valid amount.');return}
@@ -271,7 +227,6 @@ function sellNow(){
   if(sold>0){document.getElementById('marketLog').innerText=`Sell Now: Sold ${sold} ${res} for ${totalGain} Gold (after fee)`;setStatus('marketStatus','Sell Now done! Sold '+sold+' '+res);}
   update();renderMarket();
 }
-//  FUNGSI placeOrder - Ctrl+F  untuk cari
 function placeOrder(side){
   let res=document.getElementById('mRes').value;let amt=+document.getElementById('mAmt').value;let price=+document.getElementById('mPrice').value;
   if(!amt||amt<=0||!price||price<=0){setStatus('marketStatus','Enter valid amount and price.');return}
@@ -305,21 +260,13 @@ function placeOrder(side){
   }
   update();renderMarket();
 }
-//  FUNGSI terrainFor - Ctrl+F  untuk cari
 function terrainFor(x,y){let t=(x*7+y*13)%4;return ['🌲','','🪨',''][t]}
-//  FUNGSI show - Ctrl+F  untuk cari
 function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.bottomNav button').forEach(b=>b.classList.remove('active'));let idx={home:0,auth:1,map:2,village:3,barracks:4,market:5,hero:6,craft:7,barter:8,reports:9,premium:10}[id];if(idx!==undefined)document.querySelectorAll('.bottomNav button')[idx].classList.add('active');if(id=='reports'){renderReports()}if(id=='market'){renderMarket()}window.scrollTo(0,0)}
-//  FUNGSI getTime - Ctrl+F  untuk cari
 function getTime(base){let t=base;if(S.premium)t=Math.ceil(t*0.75);if(S.weather=='Storm')t=Math.ceil(t*1.2);return t}
-//  FUNGSI setStatus - Ctrl+F  untuk cari
 function setStatus(id,msg){let el=document.getElementById(id);if(el)el.innerText=msg}
-//  FUNGSI update - Ctrl+F  untuk cari
 function update(){document.getElementById('topRes').innerText=`🪙 ${S.gold} | 💎 ${S.gems} | ${S.weather}`;['Wood','Clay','Iron','Crop','Gold','Gems'].forEach(k=>{let el=document.getElementById('r'+k);if(el)el.innerText=S[k.toLowerCase()]});document.getElementById('hXp').innerText=S.xp;document.getElementById('heroLvl').innerText='Lvl '+S.lvl;document.getElementById('hAtk').innerText=12+S.lvl*2;document.getElementById('hDef').innerText=10+S.lvl*2;document.getElementById('hLead').innerText=8+S.lvl;renderTroops();renderWeather()}
-//  FUNGSI renderWeather - Ctrl+F  untuk cari
 function renderWeather(){let wIcon=S.weather=='Rain'?'🌧️':S.weather=='Storm'?'⛈️':S.weather=='Snow'?'❄️':'☀️';let eff=S.weather=='Rain'?'+10% Farm Production':S.weather=='Storm'?'-20% Troop Speed':S.weather=='Snow'?'+20% Defense':'No effect';document.getElementById('weatherBox').innerHTML=`<b>${wIcon} Weather:</b> ${S.weather} - ${eff} <br><span class="small">Next change in <b style="color:#facc15">⏳ ${weatherLeft()}</b></span>`;document.getElementById('quest').innerText='Train 5 troops and collect resources.'}
-//  FUNGSI renderTroops - Ctrl+F  untuk cari
 function renderTroops(){let h='';for(let k in units){let q=queues.find(x=>x.extra==k);let mini=q?`<span class="miniTimer">⏳ ${q.left}s</span>`:'';h+=`<div class="troopCard"><div class="troopIcon">${units[k].icon}</div><div class="troopInfo"><b>${k}</b> <span class="small">- ${units[k].desc}</span><div class="small">Owned: ${S.troops[k]} | ⚔️ ${units[k].atk} 🛡️ ${units[k].def} 💨 ${units[k].spd} 🎒 ${units[k].carry} | 🪙 ${units[k].cost} Gold</div><button class="btn" style="margin-top:8px" onclick="train('${k}')">➕ Train ${k} - ${getTime(units[k].time)}s ${mini}</button></div></div>`}document.getElementById('troops').innerHTML=h}
-//  FUNGSI startTask - Ctrl+F  untuk cari
 function startTask(name,baseTime,type,extra){
   let total=getTime(baseTime);
   if(type=='building'){if(S.wood<200||S.gold<100){setStatus('villageStatus','Not enough resources');return}S.wood-=200;S.gold-=100;setStatus('villageStatus',name+' started - '+total+'s')}
@@ -327,13 +274,11 @@ function startTask(name,baseTime,type,extra){
   if(type=='hero'){setStatus('heroStatus',name+' started - '+total+'s')}
   queues.push({name,total,left:total,type,extra});update();renderMini();
 }
-//  FUNGSI train - Ctrl+F  untuk cari
 function train(u){
   if(S.gold<units[u].cost){setStatus('barracksStatus','Not enough Gold');return}
   S.gold-=units[u].cost;let total=getTime(units[u].time);
   queues.push({name:'Train '+u,total,left:total,type:'train',extra:u});setStatus('barracksStatus','Training '+u+' - '+total+'s');update();renderMini();
 }
-//  FUNGSI renderMini - Ctrl+F  untuk cari
 function renderMini(){
   let ht=document.getElementById('headerTimer');ht.innerText=queues.length?`⏳ ${queues.length} active`:'';
   let b=queues.find(q=>q.type=='building');document.getElementById('t-building').innerHTML=b?`<span class="miniTimer">⏳ ${b.left}s</span>`:'';
@@ -342,38 +287,30 @@ function renderMini(){
   let c2=queues.find(q=>q.name=='Craft Leather Armor');document.getElementById('t-craft2').innerHTML=c2?`<span class="miniTimer">⏳ ${c2.left}s</span>`:'';
   let atks=queues.filter(q=>q.type=='attack');document.getElementById('attackList').innerHTML=atks.map(q=>`<div class="attackItem"><span>⚔️ ${q.name}</span><b style="color:#facc15">⏳ ${q.left}s</b></div>`).join('');renderTroops();
 }
-//  FUNGSI pushReport - Ctrl+F  untuk cari
 function pushReport(r){
   reports.unshift(r);unread++;
   let badge=document.getElementById('reportBadge');badge.innerText=unread;badge.classList.add('show');
   let home=document.getElementById('homeReports');if(home)home.innerHTML=`<b>${r.title}</b><br>${r.summary} - Tap Reports to read full detail.`;
 }
-//  FUNGSI addReport - Ctrl+F  untuk cari
 function addReport(q,lootGold,lootXp){
   let now=new Date();let time=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
   let target=q.target||'Unknown';
   pushReport({type:'battle',title:'⚔️ Battle - '+target,summary:'Won | +'+lootGold+' Gold, +'+lootXp+' XP',detail:`<b>Target:</b> ${target}<br><b>Result:</b> Victory<br><b>Loot:</b> +${lootGold} Gold<br><b>Hero XP:</b> +${lootXp} XP<br><b>Troops lost:</b> 0 - 1 Infantry (minor)<br><b>Weather:</b> ${S.weather}<br><b>Time:</b> ${time}<br><br><span class="small">Your army returns home. Resources already increased.</span>`,read:false});
 }
-//  FUNGSI addMarketReport - Ctrl+F  untuk cari
 function addMarketReport(action,res,amt,goldChange,fee){
   let now=new Date();let time=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
   let isSell=action=='Sell';
   pushReport({type:'market',title:'🛒 Market - '+action+' '+amt+' '+res,summary:(isSell?'+'+goldChange+' Gold (fee '+fee+')':'-'+goldChange+' Gold')+' | '+action+' '+amt+' '+res,detail:`<b>Type:</b> Market ${action}<br><b>Resource:</b> ${amt} ${res}<br><b>Gold:</b> ${isSell?'+': '-'}${goldChange} Gold<br>${isSell?'<b>Market Fee (5%):</b> '+fee+' Gold<br>':''}<b>Balance after:</b> ${S.gold} Gold<br><b>Time:</b> ${time}<br><br><span class="small">Trade saved in Market Report. No pop-up, check here anytime.</span>`,read:false});
 }
-//  FUNGSI setFilter - Ctrl+F  untuk cari
 function setFilter(f){reportFilter=f;document.getElementById('fAll').classList.toggle('active',f=='all');document.getElementById('fBattle').classList.toggle('active',f=='battle');document.getElementById('fMarket').classList.toggle('active',f=='market');renderReports()}
-//  FUNGSI updateBadge - Ctrl+F  untuk cari
 function updateBadge(){let badge=document.getElementById('reportBadge');badge.innerText=unread;if(unread>0)badge.classList.add('show');else badge.classList.remove('show')}
-//  FUNGSI renderReports - Ctrl+F  untuk cari
 function renderReports(){
   let list=document.getElementById('reportsList');
   let filtered=reports.filter(r=>reportFilter=='all'||r.type==reportFilter);
   if(!filtered.length){list.innerHTML='<p class="small">No reports in this filter yet.</p>';return}
   list.innerHTML=filtered.map((r)=>{let idx=reports.indexOf(r);return `<div class="reportCard ${r.read?'':'unread'}"><div onclick="openReport(${idx})"><b>${r.read?'':'🔴 '} ${r.title}</b><div class="small">${r.summary}</div></div><button class="deleteSmall" onclick="deleteOne(${idx},event)">🗑️</button></div>`}).join('');
 }
-//  FUNGSI openReport - Ctrl+F  untuk cari
 function openReport(i){reports[i].read=true;unread=Math.max(0,unread-1);updateBadge();document.getElementById('reportDetail').innerHTML=`<div class="reportDetail"><h3>${reports[i].title}</h3><p>${reports[i].detail}</p><div class="deleteRow"><button style="background:#334155;color:#fff" onclick="document.getElementById('reportDetail').innerHTML=''">Close</button><button class="btnDanger" onclick="deleteOne(${i},null,true)">🗑️ Delete This Report</button></div></div>`;renderReports()}
-//  FUNGSI deleteOne - Ctrl+F  untuk cari
 function deleteOne(i,e,fromDetail){
   if(e)e.stopPropagation();
   let wasUnread=!reports[i].read;
@@ -384,7 +321,6 @@ function deleteOne(i,e,fromDetail){
   setStatus('reportsStatus','Report deleted.');
   renderReports();
 }
-//  FUNGSI deleteRead - Ctrl+F  untuk cari
 function deleteRead(){
   let before=reports.length;
   reports=reports.filter(r=>!r.read);
@@ -392,7 +328,6 @@ function deleteRead(){
   setStatus('reportsStatus',(before-reports.length)+' read reports deleted.');
   renderReports();
 }
-//  FUNGSI clearAllReports - Ctrl+F  untuk cari
 function clearAllReports(){
   if(!clearArmed){
     clearArmed=true;
@@ -405,10 +340,8 @@ function clearAllReports(){
   setStatus('reportsStatus','All reports cleared.');
   renderReports();
 }
-//  FUNGSI markAllRead - Ctrl+F  untuk cari
 function markAllRead(){reports.forEach(r=>r.read=true);unread=0;updateBadge();renderReports()}
 setInterval(()=>{let done=[];queues.forEach(q=>{q.left--;if(q.left<=0)done.push(q)});queues=queues.filter(q=>q.left>0);done.forEach(finishTask);if(done.length||queues.length)renderMini()},1000);
-//  FUNGSI finishTask - Ctrl+F  untuk cari
 function finishTask(q){
   if(q.type=='train'){S.troops[q.extra]++;S.xp+=5;setStatus('barracksStatus','Done! '+q.name+' ready')}
   if(q.type=='craft'){document.getElementById('craftLog').innerText=q.name+' Done!'}
@@ -423,27 +356,16 @@ function finishTask(q){
   if(S.xp>=100){S.lvl++;S.xp=0;setStatus('heroStatus','Hero Leveled Up to '+S.lvl)}
   update();
 }
-//  FUNGSI collect - Ctrl+F  untuk cari
 function collect(){let bonus=S.weather=='Rain'?1.1:1;S.wood+=Math.floor(100*bonus);S.clay+=80;S.iron+=50;S.crop+=Math.floor(100*bonus);S.gold+=50;setStatus('villageStatus','Resources collected!');update()}
-//  FUNGSI completeQuest - Ctrl+F  untuk cari
 function completeQuest(){S.gold+=100;S.xp+=50;if(S.xp>=100){S.lvl++;S.xp=0}update();setStatus('questStatus','Quest Claimed! +100 Gold')}
-//  FUNGSI register - Ctrl+F  untuk cari
 function register(){let n=document.getElementById('uname').value||'Player';localStorage.setItem('aetheria_user',n);document.getElementById('villageName').innerText=n+"'s Village";document.getElementById('heroName').innerText=n;setStatus('authStatus','Welcome, '+n);show('village');update()}
-//  FUNGSI barter - Ctrl+F  untuk cari
 function barter(){let o=document.getElementById('bOffer').value;let w=document.getElementById('bWant').value;document.getElementById('barterLog').innerHTML+=`<br>Offer: ${o} for ${w} - Waiting for other player to confirm... [LOG SAVED]`}
-//  FUNGSI buyPremium - Ctrl+F  untuk cari
 function buyPremium(){S.premium=true;document.getElementById('premStatus').innerText='Premium Active: +25% queue, Auto-Farm, Extra Market Slot, No Ads'}
-//  FUNGSI pan - Ctrl+F  untuk cari
 function pan(dx,dy){viewX=Math.max(0,Math.min(90,viewX+dx*5));viewY=Math.max(0,Math.min(90,viewY+dy*5));buildMap()}
-//  FUNGSI centerMe - Ctrl+F  untuk cari
 function centerMe(){viewX=S.myX-5;viewY=S.myY-5;buildMap();setStatus('villageStatus','Centered on your village')}
-//  FUNGSI jumpTo - Ctrl+F  untuk cari
 function jumpTo(){let x=parseInt(document.getElementById('jumpX').value)||50;let y=parseInt(document.getElementById('jumpY').value)||50;viewX=Math.max(0,Math.min(90,x-5));viewY=Math.max(0,Math.min(90,y-5));buildMap()}
-//  FUNGSI minimapJump - Ctrl+F  untuk cari
 function minimapJump(e){let r=e.currentTarget.getBoundingClientRect();let x=Math.floor((e.clientX-r.left)/r.width*100);let y=Math.floor((e.clientY-r.top)/r.height*100);viewX=Math.max(0,Math.min(90,x-5));viewY=Math.max(0,Math.min(90,y-5));buildMap()}
-//  FUNGSI attackSelected - Ctrl+F  untuk cari
 function attackSelected(){if(!selected)return;let dist=Math.abs(selected.x-S.myX)+Math.abs(selected.y-S.myY);let time=getTime(Math.floor(dist/2)+5);queues.push({name:'Army to '+selected.x+','+selected.y,total:time,left:time,type:'attack',target:selected.x+','+selected.y});renderMini()}
-//  FUNGSI buildMap - Ctrl+F  untuk cari
 function buildMap(){
   let g=document.getElementById('mapGrid');g.innerHTML='';
   document.getElementById('viewCoord').innerText=`${viewX},${viewY} to ${viewX+9},${viewY+9}`;
